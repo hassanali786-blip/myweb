@@ -1,4 +1,4 @@
-  <!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -15,7 +15,7 @@
     }
     .font-display { font-family: 'Orbitron', sans-serif; }
 
-    /* Responsive Auto-Fit Scale System */
+    /* Responsive Viewport Container */
     #appRoot {
       position: fixed; inset: 0; width: 100vw; height: 100vh; overflow: hidden;
       background: radial-gradient(circle at 50% 35%, #162238 0%, #070b14 85%);
@@ -54,7 +54,7 @@
       transform: translateX(3px);
     }
 
-    /* Compact Custom HUD Controls */
+    /* Customizable HUD Controls */
     .hud-ctrl {
       position: absolute; z-index: 30; display: flex; align-items: center; justify-content: center;
       border-radius: 9999px; background: rgba(10, 15, 28, 0.62);
@@ -70,21 +70,48 @@
       cursor: move;
     }
 
-    /* Scrollbar styling for modals */
     ::-webkit-scrollbar { width: 4px; height: 4px; }
     ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.5); }
     ::-webkit-scrollbar-thumb { background: #f59e0b; border-radius: 4px; }
 
-    /* Portrait Rotation Notice */
     #rotateOverlay { display: none; }
     @media screen and (orientation: portrait) and (max-width: 768px) {
       #rotateOverlay { display: flex; }
     }
 
-    /* Tactical Sniper Scope Reticle */
     #scopeOverlay {
       background: radial-gradient(circle, transparent 28%, rgba(2, 6, 23, 0.88) 68%, rgba(0, 0, 0, 0.98) 100%);
     }
+
+    /* Circular Dynamic Aiming Reticle */
+    .ff-crosshair-wrap {
+      position: relative;
+      width: 44px;
+      height: 44px;
+      border-radius: 9999px;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.85), inset 0 0 8px rgba(56, 189, 248, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.08s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+    }
+    .ff-tick {
+      position: absolute;
+      background: #ffffff;
+      box-shadow: 0 0 4px rgba(0, 0, 0, 0.9);
+      transition: all 0.1s ease;
+    }
+    .ff-tick-top { top: -5px; width: 2px; height: 6px; }
+    .ff-tick-bottom { bottom: -5px; width: 2px; height: 6px; }
+    .ff-tick-left { left: -5px; height: 2px; width: 6px; }
+    .ff-tick-right { right: -5px; height: 2px; width: 6px; }
+    .ff-locked {
+      border-color: #ef4444 !important;
+      box-shadow: 0 0 14px rgba(239, 68, 68, 0.85), inset 0 0 10px rgba(239, 68, 68, 0.35) !important;
+    }
+    .ff-locked .ff-tick { background: #ef4444 !important; box-shadow: 0 0 8px #ef4444; }
+    .ff-locked #crosshairDot { background: #ef4444 !important; transform: scale(1.4); }
   </style>
 </head>
 <body>
@@ -93,18 +120,23 @@
 
     <!-- Tactical Sniper Scope Reticle -->
     <div id="scopeOverlay" class="hidden fixed inset-0 z-15 pointer-events-none flex items-center justify-center">
-      <div class="w-64 h-64 sm:w-80 sm:h-80 rounded-full border-2 border-amber-400/70 relative flex items-center justify-center shadow-[0_0_40px_rgba(245,158,11,0.3)]">
-        <div class="absolute inset-x-0 h-[1px] bg-rose-500/70"></div>
-        <div class="absolute inset-y-0 w-[1px] bg-rose-500/70"></div>
-        <div class="w-2.5 h-2.5 rounded-full bg-rose-500 shadow-[0_0_8px_#ef4444]"></div>
-        <div class="absolute bottom-4 text-[10px] font-mono font-bold text-amber-300 bg-black/60 px-2 py-0.5 rounded">4X TACTICAL OPTIC</div>
-      </div>
+      <div class="w-full h-[1px] bg-amber-400/50"></div>
+      <div class="h-full w-[1px] bg-amber-400/50 absolute"></div>
+      <div class="w-44 h-44 border border-amber-400/40 rounded-full absolute"></div>
     </div>
 
-    <!-- Center Aim Crosshair Reticle -->
-    <div id="crosshairBox" class="fixed inset-0 z-15 pointer-events-none flex items-center justify-center">
-      <div id="crosshairRing" class="w-7 h-7 rounded-full border-2 border-white/75 flex items-center justify-center transition-all duration-100">
-        <div class="w-1.5 h-1.5 rounded-full bg-amber-400"></div>
+    <!-- Center Circular Aim Crosshair Reticle -->
+    <div id="crosshairBox" class="hidden fixed inset-0 z-15 pointer-events-none flex items-center justify-center">
+      <div id="crosshairRing" class="ff-crosshair-wrap">
+        <div class="ff-tick ff-tick-top"></div>
+        <div class="ff-tick ff-tick-bottom"></div>
+        <div class="ff-tick ff-tick-left"></div>
+        <div class="ff-tick ff-tick-right"></div>
+        <div id="crosshairDot" class="w-1.5 h-1.5 rounded-full bg-white shadow-[0_0_4px_#000] transition-all"></div>
+        <div id="ffHitMarker" class="hidden absolute inset-0 flex items-center justify-center pointer-events-none">
+          <div class="w-5 h-0.5 bg-rose-500 rotate-45 absolute"></div>
+          <div class="w-5 h-0.5 bg-rose-500 -rotate-45 absolute"></div>
+        </div>
       </div>
     </div>
 
@@ -118,7 +150,7 @@
 
     <!-- Startup Loading Screen -->
     <div id="loadingScreen" class="fixed inset-0 z-[150] bg-gradient-to-br from-slate-950 via-[#0b1326] to-slate-950 flex flex-col items-center justify-center p-4">
-      <div class="px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/40 text-[10px] font-bold tracking-widest text-amber-300 mb-2">HDR NEXT-GEN ENGINE • 2KM OPEN WORLD</div>
+      <div class="px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/40 text-[10px] font-bold tracking-widest text-amber-300 mb-2">HDR NEXT-GEN ENGINE • 4KM OPEN WORLD</div>
       <h1 class="font-display text-3xl sm:text-5xl font-black tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-orange-400 to-rose-500 drop-shadow">
         MINI FREE FIRE
       </h1>
@@ -144,7 +176,6 @@
                 <span id="lobbyPlayerName" class="text-xs sm:text-sm font-bold text-white">HASSAN_PRO</span>
                 <span id="lobbyRankBadge" class="px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-400/40 text-[9px] font-bold text-amber-300">SILVER I</span>
               </div>
-              <!-- Compact Level Bar & Number -->
               <div class="flex items-center gap-1.5 mt-0.5">
                 <span class="text-[9px] font-bold text-sky-400">LV.<span id="lobbyLevelNum">1</span></span>
                 <div class="w-16 sm:w-20 h-1 bg-slate-800 rounded-full overflow-hidden">
@@ -180,7 +211,6 @@
 
       <!-- Middle Row: Compact Left Navigation & Right Invited Squad Panel -->
       <div class="flex items-center justify-between w-full my-auto">
-        <!-- Left Compact Navigation Stack -->
         <div class="pointer-events-auto flex flex-col gap-1.5 w-28 sm:w-36">
           <button id="btnNavStore" class="aaa-nav-btn rounded-r-lg px-2.5 py-1.5 flex items-center gap-2 text-left">
             <span class="text-sm">🛒</span>
@@ -219,9 +249,8 @@
           </button>
         </div>
 
-        <!-- Center Stage: Clean Open View for 3D Avatar + Pet + Invited Friends (Only shown when invited!) -->
+        <!-- Center Stage: Clean Open View for 3D Avatar + Pet + Invited Friends -->
         <div class="flex-1 flex flex-col items-center justify-end h-full pointer-events-none">
-          <!-- Invited Squad Status Pill (Hidden when solo / no invites!) -->
           <div id="lobbySquadBanner" class="hidden pointer-events-auto aaa-glass rounded-full px-3 py-1 mb-1 flex items-center gap-2 border border-emerald-400/40">
             <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
             <span id="lobbySquadNames" class="text-[10px] font-bold text-emerald-300">Squad Ready</span>
@@ -239,7 +268,6 @@
             <div id="lobbyInvitedList" class="text-[9px] text-slate-300 space-y-1 max-h-16 overflow-y-auto">
               <div class="text-slate-500 italic">Solo in Lobby. Invite a friend by UID to appear here!</div>
             </div>
-            <!-- Live Squad Chat (Active when friend invited) -->
             <div id="lobbyChatBox" class="hidden mt-1.5 pt-1.5 border-t border-white/10">
               <div id="lobbyChatMessages" class="h-12 overflow-y-auto text-[9px] space-y-0.5 text-slate-200 mb-1"></div>
               <div class="flex gap-1">
@@ -251,12 +279,11 @@
         </div>
       </div>
 
-      <!-- Bottom Row: Voice Mic Under Avatar (Left/Center) + Map Selector & START Button (Bottom Right) -->
+      <!-- Bottom Row: Weather + Voice Mic Under Avatar + Mode Selector & START -->
       <div class="flex items-end justify-between w-full">
-        <!-- Bottom-Left Weather/Season Quick Switch & Rotate Hint -->
         <div class="pointer-events-auto flex items-center gap-1.5">
           <select id="lobbyWeatherSelect" class="aaa-glass rounded-lg px-2 py-1 text-[10px] font-bold text-amber-300 bg-slate-900 focus:outline-none">
-            <option value="daylight">☀️ HDR SUNLIGHT (2KM)</option>
+            <option value="daylight">☀️ HDR SUNLIGHT (4KM)</option>
             <option value="snow">❄️ SNOW BLIZZARD</option>
             <option value="desert">🏜️ DESERT STORM</option>
             <option value="cyber">🌃 CYBER NEON</option>
@@ -264,7 +291,6 @@
           </select>
         </div>
 
-        <!-- Bottom-Center Voice Chat Mic Below Avatar -->
         <div class="pointer-events-auto flex items-center gap-2">
           <button id="btnLobbyVoiceMic" class="aaa-glass px-3 py-1.5 rounded-full flex items-center gap-1.5 text-[10px] sm:text-xs font-bold text-slate-200 border border-white/20 hover:border-emerald-400">
             <span id="lobbyMicIcon">🎙️</span>
@@ -272,12 +298,11 @@
           </button>
         </div>
 
-        <!-- Bottom-Right Stacked Map Mode Selector + START Button -->
         <div class="pointer-events-auto flex flex-col items-end gap-1.5">
           <button id="btnSelectMode" class="aaa-glass rounded-xl px-3 py-1.5 flex items-center justify-between gap-3 w-44 sm:w-52 border border-amber-400/40 hover:border-amber-300">
             <div class="text-left">
               <div class="text-[8px] text-amber-300 uppercase tracking-wider font-bold">Battle Mode</div>
-              <div id="selectedModeTitle" class="text-[11px] sm:text-xs font-extrabold text-white">2KM RANKED BR</div>
+              <div id="selectedModeTitle" class="text-[11px] sm:text-xs font-extrabold text-white">4KM RANKED BR</div>
             </div>
             <span class="text-xs text-amber-400">▲</span>
           </button>
@@ -291,9 +316,7 @@
 
     <!-- ==================== IN-GAME COMBAT HUD (STRICTLY HIDDEN IN LOBBY) ==================== -->
     <div id="hud" class="hidden fixed inset-0 z-20 pointer-events-none">
-      <!-- Top HUD Status Bar -->
       <div class="flex items-start justify-between p-2 sm:p-2.5 w-full">
-        <!-- Top-Left Vitals, Shield, Safe Zone Timer & Kills -->
         <div class="pointer-events-auto flex flex-col gap-1">
           <div class="aaa-glass rounded-xl px-2.5 py-1.5 flex items-center gap-3">
             <div>
@@ -311,14 +334,12 @@
             </div>
           </div>
 
-          <!-- Dynamic Shrinking Safe Zone Indicator -->
           <div id="hudZoneBanner" class="aaa-glass rounded-lg px-2.5 py-1 flex items-center gap-2 text-[10px] font-bold border border-sky-400/40">
             <span id="zoneStatusDot" class="w-2 h-2 rounded-full bg-sky-400 animate-pulse"></span>
             <span id="hudZoneText" class="text-sky-200">SAFE ZONE: 950m • SHRINKS IN 30s</span>
           </div>
         </div>
 
-        <!-- Top-Center Target Lock Info & Mission Objective -->
         <div class="flex flex-col items-center gap-1">
           <div id="hudMissionBadge" class="aaa-glass rounded-full px-3 py-0.5 text-[9px] sm:text-[10px] font-bold text-amber-300 border border-amber-400/30">
             🎯 Eliminate 30 Enemies for BOOYAH!
@@ -328,10 +349,9 @@
           </div>
         </div>
 
-        <!-- Top-Right Weapon Selector, Mic, HUD Edit & Exit -->
         <div class="pointer-events-auto flex items-center gap-1.5">
           <button id="btnCycleWeapon" class="aaa-glass rounded-lg px-2.5 py-1 text-[10px] font-extrabold text-amber-300 border border-amber-400/40">
-            🔫 <span id="hudWeaponName">AK-47 DRAGON</span>
+            🔫 <span id="hudWeaponName">AK-47 Dragon</span>
           </button>
           <button id="btnHudMic" class="aaa-glass w-7 h-7 rounded-lg flex items-center justify-center text-xs">🎙️</button>
           <button id="btnToggleHudEdit" class="aaa-glass px-2 h-7 rounded-lg flex items-center justify-center text-[10px] font-bold text-sky-300">HUD</button>
@@ -339,7 +359,7 @@
         </div>
       </div>
 
-      <!-- Plane Eject & Drop Location Pin Overlay (Shown during Aircraft Drop) -->
+      <!-- Plane Eject & Drop Location Pin Overlay -->
       <div id="planeDropOverlay" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 pointer-events-auto z-30 flex flex-col items-center gap-1.5">
         <div class="aaa-glass rounded-2xl px-3.5 py-2 flex flex-col items-center gap-1.5 border border-amber-400/40">
           <div class="text-[10px] font-bold text-amber-300">✈️ 3D AEROPLANE OVER 4KM ISLAND — SET DROP LOCATION</div>
@@ -357,22 +377,20 @@
       <!-- Full-Screen 360° Finger Touch Camera Swipe Zone -->
       <div id="touchCameraZone" class="fixed inset-0 pointer-events-auto z-10"></div>
 
-      <!-- Custom HUD Editor Toolbar (Visible only in HUD Edit Mode) -->
+      <!-- Custom HUD Editor Toolbar -->
       <div id="hudEditorBar" class="hidden fixed top-14 left-1/2 -translate-x-1/2 z-50 pointer-events-auto aaa-glass rounded-xl p-2 flex items-center gap-2 border border-sky-400">
         <span class="text-[10px] font-bold text-sky-300">DRAG BUTTONS:</span>
         <label class="text-[9px] text-slate-300 flex items-center gap-1">Size <input id="hudSizeSlider" type="range" min="0.7" max="1.4" step="0.05" value="1" class="w-16"></label>
         <label class="text-[9px] text-slate-300 flex items-center gap-1">Alpha <input id="hudAlphaSlider" type="range" min="0.3" max="1" step="0.05" value="0.85" class="w-16"></label>
         <button id="btnSaveHudLayout" class="px-2.5 py-1 rounded bg-emerald-500 text-slate-950 font-extrabold text-[10px]">SAVE 💾</button>
-        <button id="btnResetHudLayout" class="px-2 py-1 rounded bg-slate-700 text-white font-bold text-[10px]">RESET</button>
+        <button id="btnResetHudLayout" class="px-2.5 py-1 rounded bg-slate-700 text-white font-bold text-[10px]">RESET</button>
       </div>
 
-      <!-- ==================== CUSTOMIZABLE TOUCH CONTROLS ==================== -->
-      <!-- 1. Left Virtual Movement Joystick -->
+      <!-- Customizable Touch Controls -->
       <div id="ctrlJoystick" data-hud-id="joystick" class="hud-ctrl pointer-events-auto" style="left: 24px; bottom: 24px; width: 96px; height: 96px;">
         <div id="joystickKnob" class="w-10 h-10 rounded-full bg-amber-400/80 border-2 border-white shadow-lg pointer-events-none"></div>
       </div>
 
-      <!-- 2. Main Fire Button (Supports Upward Drag-to-Headshot!) -->
       <div id="ctrlFire" data-hud-id="fire" class="hud-ctrl pointer-events-auto bg-rose-600/75 border-rose-300" style="right: 26px; bottom: 32px; width: 72px; height: 72px;">
         <div class="text-center pointer-events-none">
           <div class="text-xl leading-none">🔥</div>
@@ -380,42 +398,34 @@
         </div>
       </div>
 
-      <!-- 3. Left Secondary Fire Button -->
       <div id="ctrlFireLeft" data-hud-id="fireLeft" class="hud-ctrl pointer-events-auto bg-rose-600/60" style="left: 24px; bottom: 132px; width: 46px; height: 46px;">
         <span class="text-sm pointer-events-none">🔫</span>
       </div>
 
-      <!-- 4. Jump Button -->
       <div id="ctrlJump" data-hud-id="jump" class="hud-ctrl pointer-events-auto" style="right: 108px; bottom: 30px; width: 48px; height: 48px;">
         <span class="text-xs pointer-events-none">⬆️</span>
       </div>
 
-      <!-- 5. Crouch (Sit) Button -->
       <div id="ctrlCrouch" data-hud-id="crouch" class="hud-ctrl pointer-events-auto" style="right: 162px; bottom: 30px; width: 44px; height: 44px;">
         <span class="text-[10px] pointer-events-none">🧎SIT</span>
       </div>
 
-      <!-- 6. Prone (Lie Down) Button -->
       <div id="ctrlProne" data-hud-id="prone" class="hud-ctrl pointer-events-auto" style="right: 212px; bottom: 30px; width: 44px; height: 44px;">
         <span class="text-[10px] pointer-events-none">🛌LIE</span>
       </div>
 
-      <!-- 7. Scope / Aim Look Button -->
       <div id="ctrlScope" data-hud-id="scope" class="hud-ctrl pointer-events-auto" style="right: 26px; bottom: 114px; width: 48px; height: 48px;">
         <span class="text-sm pointer-events-none">🎯</span>
       </div>
 
-      <!-- 8. Sprint / Run Toggle Button -->
       <div id="ctrlSprint" data-hud-id="sprint" class="hud-ctrl pointer-events-auto" style="left: 130px; bottom: 30px; width: 46px; height: 46px;">
         <span class="text-[10px] pointer-events-none">🏃RUN</span>
       </div>
 
-      <!-- 9. Gloo Wall Deploy Button -->
       <div id="ctrlGloo" data-hud-id="gloo" class="hud-ctrl pointer-events-auto bg-cyan-600/65 border-cyan-300" style="right: 84px; bottom: 92px; width: 48px; height: 48px;">
         <span class="text-[10px] pointer-events-none">🧱GLOO</span>
       </div>
 
-      <!-- 10. Medkit Button with Circular SVG Radial Healing Ring (+50% HP) -->
       <div id="ctrlMedkit" data-hud-id="medkit" class="hud-ctrl pointer-events-auto" style="left: 130px; bottom: 84px; width: 48px; height: 48px;">
         <svg class="absolute inset-0 w-full h-full -rotate-90 pointer-events-none" viewBox="0 0 48 48">
           <circle cx="24" cy="24" r="20" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="3.5" />
@@ -427,12 +437,10 @@
         </div>
       </div>
 
-      <!-- 11. Vehicle Drive / Door Interact Button -->
       <div id="ctrlInteract" data-hud-id="interact" class="hud-ctrl pointer-events-auto bg-amber-500/70 border-amber-200" style="right: 140px; bottom: 92px; width: 48px; height: 48px;">
         <span class="text-[10px] pointer-events-none">🏎️USE</span>
       </div>
 
-      <!-- 12. Hero Skill & Emote Quick Wheel Button -->
       <div id="ctrlSkill" data-hud-id="skill" class="hud-ctrl pointer-events-auto bg-purple-600/65 border-purple-300" style="right: 26px; bottom: 170px; width: 44px; height: 44px;">
         <span class="text-xs pointer-events-none">⚡</span>
       </div>
@@ -440,20 +448,16 @@
         <span class="text-xs pointer-events-none">💃</span>
       </div>
 
-      <!-- 6-Slot Emote Quick Popup -->
       <div id="hudEmotePopup" class="hidden fixed right-24 bottom-48 z-40 pointer-events-auto aaa-glass rounded-xl p-2 grid grid-cols-3 gap-1.5 w-48"></div>
     </div>
 
-    <!-- ==================== MODALS (PROFILE, STORE, EVENT, MODES, FRIENDS, VICTORY) ==================== -->
-    <!-- Profile & Live 3D Avatar Inspection Modal -->
+    <!-- ==================== MODALS ==================== -->
     <div id="modalProfile" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-3">
       <div class="aaa-glass rounded-2xl w-full max-w-lg p-3 sm:p-4 border border-amber-400/30 flex flex-col sm:flex-row gap-3">
-        <!-- Side-by-Side 3D Avatar Preview Box -->
         <div class="w-full sm:w-44 h-44 sm:h-56 rounded-xl bg-gradient-to-b from-slate-900 to-slate-950 border border-white/10 relative overflow-hidden flex flex-col items-center justify-end p-2">
           <canvas id="profileAvatarCanvas" class="absolute inset-0 w-full h-full"></canvas>
           <span class="relative z-10 px-2 py-0.5 rounded bg-black/60 text-[9px] font-bold text-amber-300">LIVE 3D AVATAR</span>
         </div>
-        <!-- Profile Details & Like Button -->
         <div class="flex-1 flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between">
@@ -492,7 +496,6 @@
       </div>
     </div>
 
-    <!-- Friends UID Invite & Inspect Modal -->
     <div id="modalFriends" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-3">
       <div class="aaa-glass rounded-2xl w-full max-w-md p-3.5 border border-purple-400/30">
         <div class="flex items-center justify-between mb-2">
@@ -500,7 +503,7 @@
           <button class="btnCloseModal text-slate-400 hover:text-white text-sm font-bold">✕</button>
         </div>
         <div class="flex gap-1.5 mb-3">
-          <input id="inputFriendUid" type="text" placeholder="Enter Friend UID (e.g. FF-902145)" class="flex-1 bg-slate-900 border border-white/15 rounded-lg px-2.5 py-1.5 text-xs text-white font-mono" />
+          <input id="inputFriendUid" type="text" placeholder="Enter Friend UID (e.g. FF-9021451)" class="flex-1 bg-slate-900 border border-white/15 rounded-lg px-2.5 py-1.5 text-xs text-white font-mono" />
           <button id="btnInviteByUid" class="px-3 py-1.5 rounded-lg aaa-gold-btn text-xs font-extrabold text-slate-950">INVITE</button>
         </div>
         <div class="text-[10px] font-bold text-slate-400 uppercase mb-1.5">Online Players (Invite to Lobby or Inspect 3D ID)</div>
@@ -508,7 +511,6 @@
       </div>
     </div>
 
-    <!-- Battle Mode Selector Modal -->
     <div id="modalModes" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-3">
       <div class="aaa-glass rounded-2xl w-full max-w-lg p-3.5 border border-amber-400/30">
         <div class="flex items-center justify-between mb-2.5">
@@ -517,7 +519,7 @@
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <div data-mode="br" class="mode-card cursor-pointer bg-slate-900/90 hover:border-amber-400 border border-amber-400/50 rounded-xl p-2.5">
-            <div class="text-xs font-extrabold text-amber-300">✈️ 2KM RANKED BATTLE ROYALE</div>
+            <div class="text-xs font-extrabold text-amber-300">✈️ 4KM RANKED BATTLE ROYALE</div>
             <div class="text-[10px] text-slate-300 mt-0.5">Flight Jet drop, shrinking Safe Zone, Burj Khalifa, Bank, Hotel & 30-Kill Booyah!</div>
           </div>
           <div data-mode="cs" class="mode-card cursor-pointer bg-slate-900/90 hover:border-sky-400 border border-white/10 rounded-xl p-2.5">
@@ -536,7 +538,6 @@
       </div>
     </div>
 
-    <!-- Vault Store Modal (30 Weapons, Skins, Vehicles, Pets, Jets, Skills) -->
     <div id="modalStore" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-3">
       <div class="aaa-glass rounded-2xl w-full max-w-2xl p-3.5 border border-amber-400/30 flex flex-col max-h-[85vh]">
         <div class="flex items-center justify-between mb-2">
@@ -545,17 +546,12 @@
         </div>
         <div class="flex flex-wrap gap-1 mb-2.5">
           <button data-tab="guns" class="store-tab px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 text-[10px] font-extrabold">30 GUNS</button>
-          <button data-tab="gunSkins" class="store-tab px-2.5 py-1 rounded-lg bg-slate-800 text-white text-[10px] font-bold">30 GUN SKINS</button>
-          <button data-tab="vehicles" class="store-tab px-2.5 py-1 rounded-lg bg-slate-800 text-white text-[10px] font-bold">30 VEHICLES</button>
           <button data-tab="pets" class="store-tab px-2.5 py-1 rounded-lg bg-slate-800 text-white text-[10px] font-bold">COMPANION PETS</button>
-          <button data-tab="jets" class="store-tab px-2.5 py-1 rounded-lg bg-slate-800 text-white text-[10px] font-bold">30 JETS/CHUTES</button>
-          <button data-tab="skills" class="store-tab px-2.5 py-1 rounded-lg bg-slate-800 text-white text-[10px] font-bold">30 SKILLS</button>
         </div>
         <div id="storeItemsGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2 overflow-y-auto pr-1"></div>
       </div>
     </div>
 
-    <!-- Lucky Event Spin Modal -->
     <div id="modalEvent" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-3">
       <div class="aaa-glass rounded-2xl w-full max-w-md p-4 border border-pink-400/40 text-center">
         <div class="flex items-center justify-between mb-2">
@@ -578,7 +574,6 @@
       </div>
     </div>
 
-    <!-- Character & 6-Slot Emote Customizer Modal -->
     <div id="modalAvatar" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-3">
       <div class="aaa-glass rounded-2xl w-full max-w-lg p-3.5 border border-sky-400/30 max-h-[85vh] overflow-y-auto">
         <div class="flex items-center justify-between mb-2">
@@ -591,12 +586,11 @@
         </div>
         <div class="text-[10px] font-bold text-slate-400 uppercase mb-1">Outfits & X-Suits</div>
         <div id="outfitSelectorGrid" class="grid grid-cols-3 gap-1.5 mb-3"></div>
-        <div class="text-[10px] font-bold text-slate-400 uppercase mb-1">30 Emotes (Tap to Preview & Equip to 6 Quick Slots)</div>
+        <div class="text-[10px] font-bold text-slate-400 uppercase mb-1">30 Emotes (Tap to Equip to Quick Slots)</div>
         <div id="emoteSelectorGrid" class="grid grid-cols-3 sm:grid-cols-5 gap-1.5"></div>
       </div>
     </div>
 
-    <!-- 100 Levels Campaign Grid Modal -->
     <div id="modalLevels" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-3">
       <div class="aaa-glass rounded-2xl w-full max-w-lg p-3.5 border border-emerald-400/30 max-h-[82vh] flex flex-col">
         <div class="flex items-center justify-between mb-2">
@@ -607,7 +601,6 @@
       </div>
     </div>
 
-    <!-- Settings & Custom HUD Modal -->
     <div id="modalSettings" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-3">
       <div class="aaa-glass rounded-2xl w-full max-w-sm p-4 border border-white/20">
         <div class="flex items-center justify-between mb-3">
@@ -621,7 +614,7 @@
           </label>
           <label class="flex items-center justify-between">
             <span>Lobby BGM Music</span>
-            <input id="setBgmVol" type="range" min="0" max="1" step="0.1" value="0.4" class="w-28" />
+            <input id="setBgmVol" type="range" min="0" max="1" step="0.1" value="0.35" class="w-28" />
           </label>
           <button id="btnSettingsOpenHud" class="w-full py-2 rounded-xl bg-sky-500 text-slate-950 font-extrabold text-xs mt-2">
             🎛️ OPEN CUSTOM HUD LAYOUT EDITOR
@@ -630,7 +623,6 @@
       </div>
     </div>
 
-    <!-- Victory / Booyah Celebration Popup -->
     <div id="modalVictory" class="hidden fixed inset-0 z-[120] bg-black/80 flex items-center justify-center p-4">
       <div class="aaa-glass rounded-2xl w-full max-w-sm p-5 border-2 border-amber-400 text-center">
         <div class="text-5xl mb-2 animate-bounce">🏆🔥</div>
@@ -664,11 +656,7 @@
       gender: 'boy',
       outfit: 0,
       equippedGun: 0,
-      equippedGunSkin: 0,
-      equippedVehicle: 0,
       equippedPet: 'dog',
-      equippedJet: 0,
-      equippedSkill: 0,
       quickEmotes: [0, 1, 2, 3, 4, 5],
       sfxVol: 0.8,
       bgmVol: 0.35,
@@ -680,7 +668,6 @@
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
     }
 
-    // Strict Invite-Only Lobby Squad (Empty by default; populated ONLY when player invites!)
     let invitedLobbySquad = [];
     const ONLINE_DIRECTORY = [
       { uid: 'FF-9021451', name: 'ALI_SNIPER', rank: 'HEROIC', level: 42, likes: 890, gender: 'boy', outfit: 2, pet: 'tiger' },
@@ -689,7 +676,6 @@
       { uid: 'FF-5519823', name: 'HAMZA_KING', rank: 'HEROIC', level: 39, likes: 615, gender: 'boy', outfit: 0, pet: 'monkey' }
     ];
 
-    // 30 Guns Database with distinct Rate of Fire, Range, Body Damage, Headshot Damage & Acoustic Pitch
     const GUNS_DB = [
       { name: 'AK-47 Dragon', rof: 160, range: 180, dmg: 44, headDmg: 200, pitch: 130 },
       { name: 'M4A1 Cyber', rof: 130, range: 190, dmg: 38, headDmg: 165, pitch: 180 },
@@ -750,11 +736,12 @@
     ];
 
     /* ============================================================================
-       WEB AUDIO SYNTHESIZER (UI CLICKS, GUNSHOTS, FOOTSTEPS, VICTORY, LOBBY BGM)
+       WEB AUDIO SYNTHESIZER
     ============================================================================ */
     let audioCtx = null;
     let bgmTimer = null;
     let bgmPlaying = true;
+    let gamePhase = 'lobby';
 
     function initAudio() {
       if (!audioCtx) {
@@ -850,7 +837,6 @@
       }, 420);
     }
 
-    // Global button click sound listener
     document.addEventListener('pointerdown', (e) => {
       if (e.target.closest('button') || e.target.closest('.hud-ctrl') || e.target.closest('.mode-card')) {
         playButtonClick();
@@ -873,7 +859,6 @@
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.2, 3200);
 
-    // Profile 3D Mini Renderer
     const profileCanvas = document.getElementById('profileAvatarCanvas');
     const profileRenderer = new THREE.WebGLRenderer({ canvas: profileCanvas, antialias: true, alpha: true });
     profileRenderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -888,12 +873,6 @@
     profileScene.add(pDir);
     let profilePreviewGroup = null;
 
-    /**
-     * Builds a detailed anatomical 3D Humanoid Avatar with:
-     * - Sculpted Head, 3D Eyes (sclera, iris, eyebrows), Nose bridge, Lips, Ears, Hair
-     * - Articulated Torso, Pelvis, Thighs, Shins, Boots
-     * - Articulated Upper Arms, Forearms, Hands with 5 individual Fingers per hand!
-     */
     function createAnatomicalAvatar(options = {}) {
       const { gender = 'boy', outfitIdx = 0, weaponColor = 0xf59e0b } = options;
       const outfit = OUTFITS[outfitIdx % OUTFITS.length];
@@ -906,13 +885,11 @@
       const bootMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.4, metalness: 0.3 });
       const hairMat = new THREE.MeshStandardMaterial({ color: gender === 'girl' ? 0x4c1d95 : 0x18181b, roughness: 0.45 });
 
-      // Pelvis / Hips
       const pelvis = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.18, 0.24), legMat);
       pelvis.position.y = 0.88;
       pelvis.castShadow = true;
       root.add(pelvis);
 
-      // Torso (Chest + Tactical Vest Accent)
       const torso = new THREE.Mesh(new THREE.BoxGeometry(gender === 'girl' ? 0.42 : 0.48, 0.54, 0.26), torsoMat);
       torso.position.y = 1.24;
       torso.castShadow = true;
@@ -922,12 +899,10 @@
       vestTrim.position.y = 1.36;
       root.add(vestTrim);
 
-      // Neck
       const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.085, 0.14, 12), skinMat);
       neck.position.y = 1.56;
       root.add(neck);
 
-      // Head Group with Full Facial Anatomy
       const headGroup = new THREE.Group();
       headGroup.position.y = 1.76;
       root.add(headGroup);
@@ -937,7 +912,6 @@
       cranium.castShadow = true;
       headGroup.add(cranium);
 
-      // Left & Right Ears
       [-1, 1].forEach(side => {
         const ear = new THREE.Mesh(new THREE.SphereGeometry(0.042, 10, 10), skinMat);
         ear.scale.set(0.45, 1.15, 0.7);
@@ -945,7 +919,6 @@
         headGroup.add(ear);
       });
 
-      // 3D Eyes (White Sclera + Dark Iris + Eyebrows)
       const whiteMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
       const irisMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
       [-1, 1].forEach(side => {
@@ -963,13 +936,11 @@
         headGroup.add(brow);
       });
 
-      // Sculpted Nose
       const nose = new THREE.Mesh(new THREE.ConeGeometry(0.024, 0.065, 8), skinMat);
       nose.rotation.x = Math.PI * 0.42;
       nose.position.set(0, -0.01, 0.195);
       headGroup.add(nose);
 
-      // Sculpted Lips (Upper & Lower)
       const lipMat = new THREE.MeshStandardMaterial({ color: gender === 'girl' ? 0xe11d48 : 0xc2786b, roughness: 0.4 });
       const upperLip = new THREE.Mesh(new THREE.BoxGeometry(0.068, 0.015, 0.025), lipMat);
       upperLip.position.set(0, -0.062, 0.18);
@@ -978,7 +949,6 @@
       lowerLip.position.set(0, -0.078, 0.178);
       headGroup.add(lowerLip);
 
-      // Styled Hair Crown
       const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.202, 18, 16, 0, Math.PI * 2, 0, Math.PI * 0.56), hairMat);
       hairCap.position.y = 0.015;
       headGroup.add(hairCap);
@@ -989,7 +959,6 @@
         headGroup.add(ponytail);
       }
 
-      // Helper to build an articulated Arm + Forearm + Palm + 5 Fingers
       function buildArm(side) {
         const shoulderPivot = new THREE.Group();
         shoulderPivot.position.set(side * 0.31, 1.45, 0);
@@ -1004,7 +973,6 @@
         forearm.castShadow = true;
         shoulderPivot.add(forearm);
 
-        // Hand Palm + 5 Individual Fingers
         const handGroup = new THREE.Group();
         handGroup.position.set(0, -0.55, 0);
         shoulderPivot.add(handGroup);
@@ -1012,13 +980,11 @@
         const palm = new THREE.Mesh(new THREE.BoxGeometry(0.065, 0.075, 0.032), skinMat);
         handGroup.add(palm);
 
-        // 4 Main Fingers (Index, Middle, Ring, Pinky)
         for (let f = 0; f < 4; f++) {
           const finger = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.006, 0.055, 6), skinMat);
           finger.position.set((f - 1.5) * 0.016, -0.058, 0.004);
           handGroup.add(finger);
         }
-        // Opposable Thumb
         const thumb = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.007, 0.042, 6), skinMat);
         thumb.position.set(side * -0.036, -0.02, 0.018);
         thumb.rotation.z = side * 0.55;
@@ -1031,7 +997,6 @@
       const rightArm = buildArm(1);
       root.add(leftArm.shoulderPivot, rightArm.shoulderPivot);
 
-      // OP Level Sculpted 3D Weapon in Right Hand (Stock, Receiver, Magazine, Scope, Barrel, Muzzle)
       const gunMesh = new THREE.Group();
       const darkSteel = new THREE.MeshStandardMaterial({ color: 0x111827, metalness: 0.85, roughness: 0.2 });
       const goldTrim = new THREE.MeshStandardMaterial({ color: weaponColor, metalness: 0.9, roughness: 0.15, emissive: weaponColor, emissiveIntensity: 0.15 });
@@ -1055,7 +1020,6 @@
       gunMesh.rotation.x = Math.PI / 2;
       rightArm.handGroup.add(gunMesh);
 
-      // Articulated Legs (Thigh + Shin + Combat Boot)
       function buildLeg(side) {
         const hipPivot = new THREE.Group();
         hipPivot.position.set(side * 0.13, 0.82, 0);
@@ -1094,7 +1058,6 @@
       const darkMat = new THREE.MeshStandardMaterial({ color: petInfo.earColor || 0x292524, roughness: 0.7 });
       const noseMat = new THREE.MeshStandardMaterial({ color: 0x090d16, roughness: 0.3 });
 
-      // Realistic Torso & Chest Belly
       const body = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.25, 0.48), furMat);
       body.position.y = 0.27;
       body.castShadow = true;
@@ -1102,7 +1065,6 @@
       chest.position.set(0, 0.22, 0.04);
       g.add(body, chest);
 
-      // Head, Snout, Nose, Eyes & Ears
       const head = new THREE.Mesh(new THREE.SphereGeometry(0.165, 14, 14), furMat);
       head.position.set(0, 0.44, 0.24);
       head.castShadow = true;
@@ -1113,19 +1075,16 @@
       g.add(head, snout, nose);
 
       [-1, 1].forEach(s => {
-        // Natural Dark Eyes
         const eye = new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 8), noseMat);
         eye.position.set(s * 0.068, 0.47, 0.38);
         g.add(eye);
 
-        // Ears / Horns
         const ear = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.12, 8), darkMat);
         ear.position.set(s * 0.095, 0.58, 0.22);
         ear.rotation.z = s * -0.2;
         g.add(ear);
       });
 
-      // 4 Articulated Paws / Legs & Wagging Tail
       [[-0.11, 0.16], [0.11, 0.16], [-0.11, -0.16], [0.11, -0.16]].forEach(([lx, lz]) => {
         const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.03, 0.18, 8), furMat);
         leg.position.set(lx, 0.09, lz);
@@ -1148,7 +1107,7 @@
     }
 
     /* ============================================================================
-       LOBBY 3D STAGE (SHOWS ONLY INVITED FRIENDS — EMPTY WHEN SOLO!)
+       LOBBY 3D STAGE
     ============================================================================ */
     const lobbyStageGroup = new THREE.Group();
     scene.add(lobbyStageGroup);
@@ -1158,7 +1117,6 @@
     function rebuildLobbyStage() {
       while (lobbyStageGroup.children.length) lobbyStageGroup.remove(lobbyStageGroup.children[0]);
 
-      // Metallic HDR Lobby Pedestal
       const pad = new THREE.Mesh(
         new THREE.CylinderGeometry(3.2, 3.6, 0.24, 36),
         new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.85, roughness: 0.22 })
@@ -1174,17 +1132,14 @@
       neonRing.rotation.x = Math.PI / 2;
       lobbyStageGroup.add(neonRing);
 
-      // Main Player Avatar at Center
       lobbyHeroMesh = createAnatomicalAvatar({ gender: state.gender, outfitIdx: state.outfit });
       lobbyHeroMesh.position.set(0, 0, 0);
       lobbyStageGroup.add(lobbyHeroMesh);
 
-      // Companion Pet beside Hero
       lobbyPetMesh = createCompanionPet(state.equippedPet);
       lobbyPetMesh.position.set(-0.85, 0, 0.35);
       lobbyStageGroup.add(lobbyPetMesh);
 
-      // STRICT INVITE-ONLY: Render invited squadmates ONLY if user invited them!
       const offsets = [
         { x: 1.25, z: -0.35 },
         { x: -1.45, z: -0.45 },
@@ -1200,14 +1155,13 @@
     }
 
     /* ============================================================================
-       2KM OPEN-WORLD HDR ARENA, LANDMARKS, VEHICLES, SAFE ZONE & COMBAT AI
+       4KM OPEN-WORLD HDR ARENA, LANDMARKS, VEHICLES, SAFE ZONE & COMBAT AI
     ============================================================================ */
     const worldGroup = new THREE.Group();
     scene.add(worldGroup);
 
-    let gamePhase = 'lobby'; // 'lobby' | 'plane' | 'playing'
     let selectedMode = 'br';
-    let colliders = []; // Solid walls, buildings, Gloo walls
+    let colliders = [];
     let enemies = [];
     let allies = [];
     let vehicles = [];
@@ -1215,380 +1169,101 @@
     let bullets = [];
     let glooWalls = [];
 
-    // Player Combat State
     const player = {
       pos: new THREE.Vector3(0, 0, 0),
       vel: new THREE.Vector3(0, 0, 0),
       yaw: 0,
       pitch: 0.12,
+      charYaw: 0,
+      aimSnapTimer: 0,
       hp: 200,
       maxHp: 200,
       shield: 100,
       kills: 0,
       targetKills: 30,
       medkits: 3,
-      stance: 'stand', // 'stand' | 'crouch' | 'prone'
+      healingTimer: 0,
       sprinting: false,
       scoped: false,
+      stance: 'stand',
       grounded: true,
       inVehicle: null,
+      lastShotTime: 0,
+      stepTimer: 0,
+      dropTarget: new THREE.Vector3(0, 0, 0),
       mesh: null,
       petMesh: null,
       planeMesh: null,
       chuteMesh: null,
-      dropTarget: new THREE.Vector3(0, 0, 0),
-      lastShotTime: 0,
-      healingTimer: 0,
-      stepTimer: 0
+      impactDot: null
     };
 
-    // Timed Shrinking Safe Zone State
     const safeZone = {
-      x: 0,
-      z: 0,
       radius: 950,
-      targetRadius: 950,
-      shrinkTimer: 25,
-      phase: 1,
+      initialRadius: 950,
+      shrinkTimer: 30,
       mesh: null
     };
 
-    // HDR Lighting Setup
-    const hemiLight = new THREE.HemisphereLight(0xe0f2fe, 0x334155, 1.05);
-    scene.add(hemiLight);
+    let dirLight = null;
+    let hemiLight = null;
 
-    const sunLight = new THREE.DirectionalLight(0xfffbeb, 1.85);
-    sunLight.position.set(180, 320, 140);
-    sunLight.castShadow = true;
-    sunLight.shadow.mapSize.width = 2048;
-    sunLight.shadow.mapSize.height = 2048;
-    sunLight.shadow.camera.near = 10;
-    sunLight.shadow.camera.far = 900;
-    const d = 180;
-    sunLight.shadow.camera.left = -d;
-    sunLight.shadow.camera.right = d;
-    sunLight.shadow.camera.top = d;
-    sunLight.shadow.camera.bottom = -d;
-    scene.add(sunLight);
+    function applyWeatherHDR(mode = 'daylight') {
+      if (!hemiLight) {
+        hemiLight = new THREE.HemisphereLight(0xe0f2fe, 0x334155, 1.1);
+        scene.add(hemiLight);
+      }
+      if (!dirLight) {
+        dirLight = new THREE.DirectionalLight(0xfffbeb, 1.5);
+        dirLight.position.set(140, 220, 90);
+        dirLight.castShadow = true;
+        dirLight.shadow.mapSize.set(2048, 2048);
+        dirLight.shadow.camera.near = 1;
+        dirLight.shadow.camera.far = 600;
+        const d = 180;
+        dirLight.shadow.camera.left = -d;
+        dirLight.shadow.camera.right = d;
+        dirLight.shadow.camera.top = d;
+        dirLight.shadow.camera.bottom = -d;
+        scene.add(dirLight);
+      }
 
-    function applyWeatherHDR(weather = 'daylight') {
       const presets = {
-        daylight: { sky: 0x38bdf8, fog: 0xbae6fd, sunColor: 0xfffbeb, sunInt: 1.9, hemiInt: 1.1 },
-        snow:     { sky: 0xcbd5e1, fog: 0xe2e8f0, sunColor: 0xf8fafc, sunInt: 1.5, hemiInt: 1.2 },
-        desert:   { sky: 0xfbbf24, fog: 0xfde68a, sunColor: 0xffedd5, sunInt: 2.1, hemiInt: 0.95 },
-        cyber:    { sky: 0x090d16, fog: 0x1e1b4b, sunColor: 0x818cf8, sunInt: 1.2, hemiInt: 0.85 },
-        autumn:   { sky: 0xf97316, fog: 0xfed7aa, sunColor: 0xffedd5, sunInt: 1.75, hemiInt: 1.0 }
+        daylight: { bg: 0x38bdf8, fog: 0x7dd3fc, sun: 0xfffbeb, intensity: 1.55 },
+        snow: { bg: 0xcbd5e1, fog: 0xe2e8f0, sun: 0xf8fafc, intensity: 1.3 },
+        desert: { bg: 0xf59e0b, fog: 0xfde68a, sun: 0xfef3c7, intensity: 1.65 },
+        cyber: { bg: 0x090d16, fog: 0x1e1b4b, sun: 0x38bdf8, intensity: 1.1 },
+        autumn: { bg: 0xd97706, fog: 0xfdba74, sun: 0xffedd5, intensity: 1.45 }
       };
-      const p = presets[weather] || presets.daylight;
-      scene.background = new THREE.Color(p.sky);
+      const p = presets[mode] || presets.daylight;
+      scene.background = new THREE.Color(p.bg);
       scene.fog = new THREE.FogExp2(p.fog, 0.0014);
-      sunLight.color.setHex(p.sunColor);
-      sunLight.intensity = p.sunInt;
-      hemiLight.intensity = p.hemiInt;
+      dirLight.color.setHex(p.sun);
+      dirLight.intensity = p.intensity;
     }
 
-    function addSolidBox(x, y, z, w, h, d, color, castShadow = true) {
-      const geo = new THREE.BoxGeometry(w, h, d);
-      const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.55, metalness: 0.2 });
-      const mesh = new THREE.Mesh(geo, mat);
-      mesh.position.set(x, y, z);
-      mesh.castShadow = castShadow;
+    function addSolidBox(x, y, z, w, h, d, color, emissive = 0x000000) {
+      const mesh = new THREE.Mesh(
+        new THREE.BoxGeometry(w, h, d),
+        new THREE.MeshStandardMaterial({ color, emissive, roughness: 0.55, metalness: 0.25 })
+      );
+      mesh.position.set(x, y + h / 2, z);
+      mesh.castShadow = true;
       mesh.receiveShadow = true;
       worldGroup.add(mesh);
-      colliders.push({ minX: x - w / 2, maxX: x + w / 2, minZ: z - d / 2, maxZ: z + d / 2, topY: y + h / 2 });
+      colliders.push({
+        minX: x - w / 2, maxX: x + w / 2,
+        minZ: z - d / 2, maxZ: z + d / 2,
+        topY: y + h,
+        mesh
+      });
       return mesh;
     }
 
-    function build2KmWorld() {
-      while (worldGroup.children.length) worldGroup.remove(worldGroup.children[0]);
-      colliders = [];
-      enemies = [];
-      allies = [];
-      vehicles = [];
-      lootItems = [];
-      bullets = [];
-      glooWalls = [];
-
-      const weather = document.getElementById('lobbyWeatherSelect').value;
-      applyWeatherHDR(weather);
-
-      // 4000m x 4000m (4KM) High-Contrast HDR Terrain
-      const groundColor = weather === 'snow' ? 0xf1f5f9 : weather === 'desert' ? 0xd97706 : weather === 'autumn' ? 0xb45309 : 0x15803d;
-      const ground = new THREE.Mesh(
-        new THREE.PlaneGeometry(4000, 4000),
-        new THREE.MeshStandardMaterial({ color: groundColor, roughness: 0.85 })
-      );
-      ground.rotation.x = -Math.PI / 2;
-      ground.receiveShadow = true;
-      worldGroup.add(ground);
-
-      // 4KM Asphalt Highway Network
-      const roadMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.7 });
-      const roadNS = new THREE.Mesh(new THREE.PlaneGeometry(20, 4000), roadMat);
-      roadNS.rotation.x = -Math.PI / 2; roadNS.position.y = 0.04; roadNS.receiveShadow = true;
-      const roadEW = new THREE.Mesh(new THREE.PlaneGeometry(4000, 20), roadMat);
-      roadEW.rotation.x = -Math.PI / 2; roadEW.position.y = 0.04; roadEW.receiveShadow = true;
-      worldGroup.add(roadNS, roadEW);
-
-      // Towering Burj Khalifa Landmark
-      for (let tier = 0; tier < 6; tier++) {
-        const w = 18 - tier * 2.4;
-        const h = 26;
-        addSolidBox(85, tier * h + h / 2, -95, w, h, w, tier % 2 === 0 ? 0x38bdf8 : 0x0284c7);
-      }
-
-      // City Bank & Grand Hotel
-      addSolidBox(-65, 7, -55, 28, 14, 22, 0xd97706); // Bank
-      addSolidBox(65, 9, 65, 32, 18, 24, 0x4f46e5);  // Grand Hotel
-
-      // Additional 4KM Mast Landmarks: Military Radar Base, Fuel Station, Helipad & Watchtowers
-      addSolidBox(-220, 12, 190, 26, 24, 26, 0x334155); // Military Command HQ
-      addSolidBox(240, 6, -210, 34, 12, 20, 0xdc2626);  // Highway Fuel Depot
-      addSolidBox(0, 0.4, -240, 28, 0.8, 28, 0x0f172a); // Helipad Deck
-      [[-180, -180], [190, 180], [-280, 40], [280, -60]].forEach(([wx, wz]) => {
-        addSolidBox(wx, 7, wz, 7, 14, 7, 0x78350f); // Sniper Watchtowers
-      });
-
-      // Scattered Multi-Story Houses with Short Jumpable Rooftop Steps
-      const buildingCoords = [
-        [-35, 35, 0xe2e8f0], [38, -32, 0xf87171], [-95, 80, 0x94a3b8],
-        [110, 20, 0xfbbf24], [-120, -110, 0x60a5fa], [140, -140, 0x34d399],
-        [-45, -130, 0xf472b6], [42, 125, 0xa78bfa], [-210, -60, 0xfde047], [220, 95, 0x38bdf8]
-      ];
-      buildingCoords.forEach(([bx, bz, col]) => {
-        addSolidBox(bx, 3.6, bz, 16, 7.2, 14, col);
-        // Compact 4-step staircase so a simple jump easily reaches the roof!
-        for (let s = 0; s < 4; s++) {
-          addSolidBox(bx + 9.2, s * 1.45 + 0.72, bz - 3 + s * 1.6, 2.6, 1.45, 2.0, 0x475569);
-        }
-      });
-
-      // Shipping Containers across 4KM Map
-      for (let i = 0; i < 42; i++) {
-        const cx = (Math.random() - 0.5) * 1400;
-        const cz = (Math.random() - 0.5) * 1400;
-        if (Math.abs(cx) < 22 && Math.abs(cz) < 22) continue;
-        addSolidBox(cx, 1.8, cz, 7, 3.6, 3.2, i % 2 === 0 ? 0xdc2626 : 0x0284c7);
-      }
-
-      // Drivable Sports Cars & Dirt Bikes
-      const carSpots = [[14, 12, 'car'], [-18, 22, 'bike'], [48, -14, 'car'], [-52, -25, 'bike']];
-      carSpots.forEach(([vx, vz, type]) => {
-        const vGroup = new THREE.Group();
-        const body = new THREE.Mesh(
-          new THREE.BoxGeometry(type === 'car' ? 2.4 : 0.9, type === 'car' ? 1.0 : 0.95, type === 'car' ? 4.6 : 2.3),
-          new THREE.MeshStandardMaterial({ color: type === 'car' ? 0xf59e0b : 0xef4444, metalness: 0.75, roughness: 0.25 })
-        );
-        body.position.y = 0.85;
-        body.castShadow = true;
-        vGroup.add(body);
-
-        // Windshield Glass
-        if (type === 'car') {
-          const glass = new THREE.Mesh(
-            new THREE.BoxGeometry(2.1, 0.65, 1.8),
-            new THREE.MeshStandardMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.45, roughness: 0.1 })
-          );
-          glass.position.set(0, 1.48, 0.1);
-          vGroup.add(glass);
-        }
-        vGroup.position.set(vx, 0, vz);
-        worldGroup.add(vGroup);
-        vehicles.push({ mesh: vGroup, type, speed: 0 });
-      });
-
-      // OP High-Level 3D Loot Drops (Glowing Rifles & Red-Cross Medkit Cases)
-      for (let i = 0; i < 60; i++) {
-        const lx = (Math.random() - 0.5) * 1200;
-        const lz = (Math.random() - 0.5) * 1200;
-        const isMed = i % 3 === 0;
-        const lootGroup = new THREE.Group();
-        if (isMed) {
-          const caseMesh = new THREE.Mesh(
-            new THREE.BoxGeometry(0.85, 0.48, 0.65),
-            new THREE.MeshStandardMaterial({ color: 0x10b981, emissive: 0x065f46, metalness: 0.4, roughness: 0.3 })
-          );
-          const cross = new THREE.Mesh(
-            new THREE.BoxGeometry(0.32, 0.52, 0.14),
-            new THREE.MeshBasicMaterial({ color: 0xffffff })
-          );
-          lootGroup.add(caseMesh, cross);
-        } else {
-          const weaponBar = new THREE.Mesh(
-            new THREE.BoxGeometry(0.18, 0.24, 1.35),
-            new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xb45309, metalness: 0.85, roughness: 0.2 })
-          );
-          const auraRing = new THREE.Mesh(
-            new THREE.RingGeometry(0.55, 0.72, 20),
-            new THREE.MeshBasicMaterial({ color: 0xfbbf24, side: THREE.DoubleSide })
-          );
-          auraRing.rotation.x = -Math.PI / 2;
-          auraRing.position.y = -0.35;
-          lootGroup.add(weaponBar, auraRing);
-        }
-        lootGroup.position.set(lx, 0.55, lz);
-        worldGroup.add(lootGroup);
-        lootItems.push({ mesh: lootGroup, type: isMed ? 'medkit' : 'gun', gunIdx: i % GUNS_DB.length });
-      }
-
-      // Shrinking Safe Zone Cylinder Visual
-      safeZone.x = 0; safeZone.z = 0;
-      safeZone.radius = selectedMode === 'br' ? 1400 : 140;
-      safeZone.targetRadius = safeZone.radius * 0.55;
-      safeZone.shrinkTimer = 25;
-      safeZone.phase = 1;
-
-      const zoneGeo = new THREE.CylinderGeometry(safeZone.radius, safeZone.radius, 120, 64, 1, true);
-      const zoneMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.22, side: THREE.DoubleSide });
-      safeZone.mesh = new THREE.Mesh(zoneGeo, zoneMat);
-      safeZone.mesh.position.y = 60;
-      worldGroup.add(safeZone.mesh);
-
-      // Player Avatar & Companion Pet
-      player.mesh = createAnatomicalAvatar({ gender: state.gender, outfitIdx: state.outfit });
-      player.pos.set(0, selectedMode === 'br' ? 130 : 0, 140);
-      player.mesh.position.copy(player.pos);
-      worldGroup.add(player.mesh);
-
-      // OP 3D Aeroplane for Battle Royale Drop
-      const planeGroup = new THREE.Group();
-      const fuselage = new THREE.Mesh(
-        new THREE.CylinderGeometry(1.8, 2.2, 18, 16),
-        new THREE.MeshStandardMaterial({ color: 0xf8fafc, metalness: 0.8, roughness: 0.2 })
-      );
-      fuselage.rotation.x = Math.PI / 2;
-      const wings = new THREE.Mesh(
-        new THREE.BoxGeometry(22, 0.35, 3.8),
-        new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.75, roughness: 0.25 })
-      );
-      const tailFin = new THREE.Mesh(
-        new THREE.BoxGeometry(0.35, 3.8, 2.8),
-        new THREE.MeshStandardMaterial({ color: 0xdc2626, metalness: 0.7 })
-      );
-      tailFin.position.set(0, 2.2, 7.5);
-      planeGroup.add(fuselage, wings, tailFin);
-      planeGroup.position.copy(player.pos).add(new THREE.Vector3(0, 3.5, 0));
-      planeGroup.visible = selectedMode === 'br';
-      worldGroup.add(planeGroup);
-      player.planeMesh = planeGroup;
-
-      // Realistic Ribbed 3D Parachute Canopy + Suspension Cords
-      const chuteGroup = new THREE.Group();
-      const canopy = new THREE.Mesh(
-        new THREE.SphereGeometry(2.5, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.48),
-        new THREE.MeshStandardMaterial({ color: 0xf43f5e, emissive: 0x881337, roughness: 0.4, side: THREE.DoubleSide })
-      );
-      canopy.position.y = 3.6;
-      chuteGroup.add(canopy);
-      const cordMat = new THREE.LineBasicMaterial({ color: 0xe2e8f0 });
-      [[-1.8, 0], [1.8, 0], [0, -1.8], [0, 1.8]].forEach(([cx, cz]) => {
-        const pts = [new THREE.Vector3(0, 1.5, 0), new THREE.Vector3(cx, 3.6, cz)];
-        const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), cordMat);
-        chuteGroup.add(line);
-      });
-      chuteGroup.visible = false;
-      player.mesh.add(chuteGroup);
-      player.chuteMesh = chuteGroup;
-
-      player.petMesh = createCompanionPet(state.equippedPet);
-      worldGroup.add(player.petMesh);
-
-      // Spawn Invited Squadmates as Autonomous Combat Allies
-      invitedLobbySquad.forEach((allyInfo, idx) => {
-        const aMesh = createAnatomicalAvatar({ gender: allyInfo.gender, outfitIdx: allyInfo.outfit, weaponColor: 0x38bdf8 });
-        aMesh.position.set((idx + 1) * 5, 0, 6);
-        worldGroup.add(aMesh);
-        allies.push({ mesh: aMesh, hp: 200, shootCd: 0 });
-      });
-
-      // Spawn Enemy AI Squads
-      const enemyCount = selectedMode === 'br' ? 24 : selectedMode === 'room' ? 2 : 4;
-      player.targetKills = selectedMode === 'tdm' ? 40 : selectedMode === 'br' ? 30 : enemyCount;
-      for (let i = 0; i < enemyCount; i++) {
-        spawnEnemyAI();
-      }
-    }
-
-    function spawnEnemyAI() {
-      const eMesh = createAnatomicalAvatar({
-        gender: Math.random() > 0.5 ? 'boy' : 'girl',
-        outfitIdx: Math.floor(Math.random() * OUTFITS.length),
-        weaponColor: 0xef4444
-      });
-      const angle = Math.random() * Math.PI * 2;
-      const dist = 35 + Math.random() * 240;
-      eMesh.position.set(Math.cos(angle) * dist, 0, Math.sin(angle) * dist);
-      worldGroup.add(eMesh);
-      enemies.push({
-        mesh: eMesh,
-        hp: 200,
-        maxHp: 200,
-        knocked: false,
-        shootCd: 1 + Math.random() * 1.5,
-        name: 'BOT_' + Math.floor(100 + Math.random() * 899)
-      });
-    }
-
-    /* ============================================================================
-       TIMED SAFE ZONE SHRINKING + ENEMY & PLAYER ZONE DAMAGE
-    ============================================================================ */
-    function updateSafeZone(dt) {
-      if (!safeZone.mesh || gamePhase !== 'playing') return;
-
-      safeZone.shrinkTimer -= dt;
-      if (safeZone.shrinkTimer <= 0) {
-        if (safeZone.radius > safeZone.targetRadius) {
-          safeZone.radius = Math.max(safeZone.targetRadius, safeZone.radius - 14 * dt);
-          const scale = safeZone.radius / (selectedMode === 'br' ? 420 : 120);
-          safeZone.mesh.scale.set(scale, 1, scale);
-        } else if (safeZone.phase < 5) {
-          safeZone.phase++;
-          safeZone.targetRadius = Math.max(22, safeZone.radius * 0.52);
-          safeZone.shrinkTimer = 22;
-        }
-      }
-
-      // Check Player Distance to Safe Zone Center
-      const playerDist = Math.hypot(player.pos.x - safeZone.x, player.pos.z - safeZone.z);
-      const outsideZone = playerDist > safeZone.radius;
-      const zoneBanner = document.getElementById('hudZoneBanner');
-      const zoneText = document.getElementById('hudZoneText');
-
-      if (outsideZone) {
-        player.hp = Math.max(0, player.hp - (4 + safeZone.phase * 2.5) * dt);
-        zoneBanner.style.borderColor = '#ef4444';
-        zoneText.textContent = `⚠️ OUTSIDE ZONE! TAKING DAMAGE (${Math.round(safeZone.radius)}m)`;
-        zoneText.className = 'text-rose-400 animate-pulse';
-      } else {
-        zoneBanner.style.borderColor = 'rgba(56, 189, 248, 0.4)';
-        zoneText.textContent = safeZone.shrinkTimer > 0
-          ? `SAFE ZONE P${safeZone.phase}: ${Math.round(safeZone.radius)}m • SHRINKS IN ${Math.ceil(safeZone.shrinkTimer)}s`
-          : `⚠️ ZONE SHRINKING: ${Math.round(safeZone.radius)}m`;
-        zoneText.className = 'text-sky-200';
-      }
-
-      // Apply Safe Zone Effect & Damage to Enemy AI!
-      enemies.forEach((en) => {
-        if (en.hp <= 0) return;
-        const eDist = Math.hypot(en.mesh.position.x - safeZone.x, en.mesh.position.z - safeZone.z);
-        if (eDist > safeZone.radius) {
-          // Enemies outside zone take zone damage AND sprint inward toward safe zone!
-          en.hp -= (6 + safeZone.phase * 3) * dt;
-          const toCenter = new THREE.Vector3(safeZone.x - en.mesh.position.x, 0, safeZone.z - en.mesh.position.z).normalize();
-          en.mesh.position.addScaledVector(toCenter, 6.2 * dt);
-          en.mesh.lookAt(safeZone.x, 0, safeZone.z);
-          if (en.hp <= 0) eliminateEnemy(en, false);
-        }
-      });
-    }
-
-    /* ============================================================================
-       COLLISION DETECTION & BALLISTICS (NO SHOOTING THROUGH WALLS / GLOO WALLS)
-    ============================================================================ */
-    function checkSolidCollision(x, z, radius = 0.55) {
+    function checkSolidCollision(x, z, pad = 0.45) {
       for (let i = 0; i < colliders.length; i++) {
         const c = colliders[i];
-        if (x + radius > c.minX && x - radius < c.maxX && z + radius > c.minZ && z - radius < c.maxZ) {
+        if (x + pad > c.minX && x - pad < c.maxX && z + pad > c.minZ && z - pad < c.maxZ) {
           return c;
         }
       }
@@ -1596,1025 +1271,1379 @@
     }
 
     function deployGlooWall() {
-      const forward = new THREE.Vector3(-Math.sin(player.yaw), 0, -Math.cos(player.yaw));
-      const gx = player.pos.x + forward.x * 3.0;
-      const gz = player.pos.z + forward.z * 3.0;
-      const glooMesh = new THREE.Mesh(
-        new THREE.BoxGeometry(3.8, 2.6, 0.45),
-        new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, roughness: 0.2, metalness: 0.4 })
-      );
-      glooMesh.position.set(gx, 1.3, gz);
-      glooMesh.rotation.y = player.yaw;
-      glooMesh.castShadow = true;
-      worldGroup.add(glooMesh);
+      const fx = -Math.sin(player.charYaw);
+      const fz = -Math.cos(player.charYaw);
+      const gx = player.pos.x + fx * 2.6;
+      const gz = player.pos.z + fz * 2.6;
 
-      const box = new THREE.Box3().setFromObject(glooMesh);
-      const colObj = { minX: box.min.x, maxX: box.max.x, minZ: box.min.z, maxZ: box.max.z, topY: 2.6, hp: 350, mesh: glooMesh };
-      colliders.push(colObj);
-      glooWalls.push(colObj);
+      const mesh = new THREE.Mesh(
+        new THREE.BoxGeometry(3.4, 2.3, 0.45),
+        new THREE.MeshStandardMaterial({
+          color: 0x22d3ee, emissive: 0x0284c7, emissiveIntensity: 0.35,
+          roughness: 0.15, metalness: 0.7, transparent: true, opacity: 0.88
+        })
+      );
+      mesh.position.set(gx, player.pos.y + 1.15, gz);
+      mesh.rotation.y = player.charYaw;
+      mesh.castShadow = true;
+      worldGroup.add(mesh);
+
+      const col = {
+        minX: gx - 1.75, maxX: gx + 1.75,
+        minZ: gz - 1.75, maxZ: gz + 1.75,
+        topY: player.pos.y + 2.3,
+        mesh
+      };
+      colliders.push(col);
+      glooWalls.push(col);
     }
 
-    function firePlayerWeapon(forceHeadshot = false) {
-      const gun = GUNS_DB[state.equippedGun % GUNS_DB.length];
+    function spawnEnemyAI() {
+      const idx = enemies.length;
+      const angle = (idx / 30) * Math.PI * 2 + Math.random() * 0.4;
+      const dist = selectedMode === 'br' ? 35 + Math.random() * 140 : 22 + Math.random() * 35;
+      const ex = Math.cos(angle) * dist;
+      const ez = Math.sin(angle) * dist;
+
+      const mesh = createAnatomicalAvatar({
+        gender: idx % 3 === 0 ? 'girl' : 'boy',
+        outfitIdx: (idx + 1) % OUTFITS.length,
+        weaponColor: 0xef4444
+      });
+      mesh.position.set(ex, 0, ez);
+      worldGroup.add(mesh);
+
+      enemies.push({
+        name: 'BOT_' + (100 + idx),
+        mesh,
+        hp: 200,
+        knocked: false,
+        shootCd: 1.2 + Math.random() * 1.5
+      });
+    }
+
+    function eliminateEnemy(en, countKill = true) {
+      if (!en || en.hp <= 0) return;
+      en.hp = 0;
+      if (en.mesh) worldGroup.remove(en.mesh);
+      enemies = enemies.filter(item => item !== en);
+      if (countKill) {
+        player.kills++;
+        state.xp += 18;
+        state.gold += 35;
+        if (state.xp >= 100) {
+          state.xp -= 100;
+          state.level++;
+        }
+        saveState();
+        updateLobbyUI();
+      }
+      updateHudCounters();
+      if (player.kills >= player.targetKills) {
+        triggerVictory();
+      }
+    }
+
+    function updateSafeZone(dt) {
+      if (selectedMode !== 'br') return;
+      safeZone.shrinkTimer -= dt;
+      if (safeZone.shrinkTimer <= 0) {
+        safeZone.radius = Math.max(45, safeZone.radius - 14 * dt);
+      }
+      if (safeZone.mesh) {
+        const s = safeZone.radius / safeZone.initialRadius;
+        safeZone.mesh.scale.set(s, 1, s);
+      }
+      const distFromCenter = Math.hypot(player.pos.x, player.pos.z);
+      const outside = distFromCenter > safeZone.radius;
+      if (outside) {
+        player.hp -= 6 * dt;
+      }
+      enemies.slice().forEach(en => {
+        if (en.hp > 0 && Math.hypot(en.mesh.position.x, en.mesh.position.z) > safeZone.radius) {
+          en.hp -= 8 * dt;
+          if (en.hp <= 0) eliminateEnemy(en, false);
+        }
+      });
+      const zText = document.getElementById('hudZoneText');
+      if (zText) {
+        zText.textContent = outside
+          ? `⚠️ OUTSIDE SAFE ZONE! TAKE COVER (${Math.round(safeZone.radius)}m)`
+          : `SAFE ZONE: ${Math.round(safeZone.radius)}m • ${safeZone.shrinkTimer > 0 ? 'SHRINKS IN ' + Math.ceil(safeZone.shrinkTimer) + 's' : 'SHRINKING!'}`;
+      }
+    }
+
+    function build4KmWorld() {
+      while (worldGroup.children.length) worldGroup.remove(worldGroup.children[0]);
+      colliders = [];
+      enemies = [];
+      allies = [];
+      vehicles = [];
+      lootItems = [];
+      glooWalls = [];
+
+      player.targetKills = selectedMode === 'tdm' ? 40 : selectedMode === 'cs' ? 12 : selectedMode === 'room' ? 5 : 30;
+
+      // 4KM x 4KM HDR Ground + Asphalt Road Cross
+      const ground = new THREE.Mesh(
+        new THREE.PlaneGeometry(4000, 4000),
+        new THREE.MeshStandardMaterial({ color: 0x3f6212, roughness: 0.9 })
+      );
+      ground.rotation.x = -Math.PI / 2;
+      ground.receiveShadow = true;
+      worldGroup.add(ground);
+
+      const roadMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8 });
+      const roadNS = new THREE.Mesh(new THREE.PlaneGeometry(18, 3600), roadMat);
+      roadNS.rotation.x = -Math.PI / 2;
+      roadNS.position.y = 0.03;
+      const roadEW = new THREE.Mesh(new THREE.PlaneGeometry(3600, 18), roadMat);
+      roadEW.rotation.x = -Math.PI / 2;
+      roadEW.position.y = 0.03;
+      worldGroup.add(roadNS, roadEW);
+
+      // Sun & Sky Horizon Marker
+      const sunDisc = new THREE.Mesh(
+        new THREE.SphereGeometry(28, 24, 24),
+        new THREE.MeshBasicMaterial({ color: 0xfef08a })
+      );
+      sunDisc.position.set(320, 420, -450);
+      worldGroup.add(sunDisc);
+
+      // Burj Khalifa, City Bank, Grand Hotel & Jumpable Rooftop Buildings
+      addSolidBox(85, 0, -95, 18, 45, 18, 0x38bdf8, 0x0369a1);
+      addSolidBox(85, 45, -95, 12, 45, 12, 0x7dd3fc, 0x0284c7);
+      addSolidBox(85, 90, -95, 6, 45, 6, 0xe0f2fe, 0x38bdf8);
+
+      addSolidBox(-65, 0, -55, 22, 12, 18, 0xd97706);
+      addSolidBox(65, 0, 65, 24, 16, 20, 0x4f46e5);
+
+      const houseCoords = [
+        [-28, -28], [32, -32], [-34, 34], [36, 28], [0, -55], [-55, 12]
+      ];
+      houseCoords.forEach(([hx, hz]) => {
+        addSolidBox(hx, 0, hz, 12, 4.2, 12, 0x475569);
+        for (let step = 0; step < 4; step++) {
+          addSolidBox(hx + 7.2, 0, hz - 3 + step * 2, 2.2, (step + 1) * 1.05, 2, 0x94a3b8);
+        }
+        const gCrate = new THREE.Mesh(
+          new THREE.BoxGeometry(0.9, 0.45, 0.9),
+          new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xb45309 })
+        );
+        gCrate.position.set(hx, 4.45, hz);
+        worldGroup.add(gCrate);
+        lootItems.push({ mesh: gCrate, type: 'gun', gunIdx: Math.floor(Math.random() * GUNS_DB.length) });
+      });
+
+      // Vehicles
+      const carMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(2.4, 1.1, 4.6),
+        new THREE.MeshStandardMaterial({ color: 0xe11d48, metalness: 0.85, roughness: 0.2 })
+      );
+      carMesh.position.set(12, 0.65, 14);
+      carMesh.castShadow = true;
+      worldGroup.add(carMesh);
+      vehicles.push({ mesh: carMesh, type: 'car' });
+
+      const bikeMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(0.9, 0.95, 2.4),
+        new THREE.MeshStandardMaterial({ color: 0x0284c7, metalness: 0.85, roughness: 0.2 })
+      );
+      bikeMesh.position.set(-12, 0.55, 12);
+      bikeMesh.castShadow = true;
+      worldGroup.add(bikeMesh);
+      vehicles.push({ mesh: bikeMesh, type: 'bike' });
+
+      // Ground Medkits & Guns
+      for (let i = 0; i < 24; i++) {
+        const lx = (Math.random() - 0.5) * 180;
+        const lz = (Math.random() - 0.5) * 180;
+        const isMed = i % 2 === 0;
+        const m = new THREE.Mesh(
+          new THREE.BoxGeometry(0.75, 0.45, 0.75),
+          new THREE.MeshStandardMaterial({ color: isMed ? 0x10b981 : 0xf59e0b, emissive: isMed ? 0x047857 : 0xb45309 })
+        );
+        m.position.set(lx, 0.35, lz);
+        worldGroup.add(m);
+        lootItems.push({ mesh: m, type: isMed ? 'medkit' : 'gun', gunIdx: i % GUNS_DB.length });
+      }
+
+      // Shrinking Safe Zone
+      safeZone.radius = 950;
+      safeZone.initialRadius = 950;
+      safeZone.shrinkTimer = 30;
+      const zoneGeo = new THREE.CylinderGeometry(950, 950, 140, 48, 1, true);
+      const zoneMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.16 });
+      safeZone.mesh = new THREE.Mesh(zoneGeo, zoneMat);
+      safeZone.mesh.position.y = 70;
+      worldGroup.add(safeZone.mesh);
+
+      // Player Avatar, Companion Pet, Aeroplane & Parachute
+      player.pos.set(0, selectedMode === 'br' ? 110 : 0, selectedMode === 'br' ? 220 : 0);
+      player.vel.set(0, 0, 0);
+      player.yaw = 0;
+      player.charYaw = 0;
+      player.hp = 200;
+      player.shield = 100;
+      player.kills = 0;
+      player.medkits = 3;
+      player.healingTimer = 0;
+      player.inVehicle = null;
+      player.stance = 'stand';
+
+      player.mesh = createAnatomicalAvatar({ gender: state.gender, outfitIdx: state.outfit });
+      player.mesh.position.copy(player.pos);
+      worldGroup.add(player.mesh);
+
+      player.petMesh = createCompanionPet(state.equippedPet);
+      player.petMesh.position.set(1, 0, 1);
+      worldGroup.add(player.petMesh);
+
+      player.chuteMesh = new THREE.Mesh(
+        new THREE.ConeGeometry(3.4, 2.2, 12, 1, true),
+        new THREE.MeshStandardMaterial({ color: 0xf97316, side: THREE.DoubleSide, roughness: 0.6 })
+      );
+      player.chuteMesh.position.set(0, 3.6, 0);
+      player.chuteMesh.visible = false;
+      player.mesh.add(player.chuteMesh);
+
+      player.planeMesh = new THREE.Group();
+      const fuselage = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.4, 1.4, 16, 14),
+        new THREE.MeshStandardMaterial({ color: 0xf8fafc, metalness: 0.6, roughness: 0.3 })
+      );
+      fuselage.rotation.x = Math.PI / 2;
+      const wings = new THREE.Mesh(
+        new THREE.BoxGeometry(22, 0.3, 4.5),
+        new THREE.MeshStandardMaterial({ color: 0xea580c, metalness: 0.5, roughness: 0.4 })
+      );
+      player.planeMesh.add(fuselage, wings);
+      player.planeMesh.visible = selectedMode === 'br';
+      worldGroup.add(player.planeMesh);
+
+      player.impactDot = new THREE.Mesh(
+        new THREE.RingGeometry(0.08, 0.22, 20),
+        new THREE.MeshBasicMaterial({ color: 0xfbbf24, side: THREE.DoubleSide, transparent: true, opacity: 0.9 })
+      );
+      worldGroup.add(player.impactDot);
+
+      // Spawn Invited Squadmates as Independent Combat Allies
+      invitedLobbySquad.forEach((member, i) => {
+        const aMesh = createAnatomicalAvatar({ gender: member.gender, outfitIdx: member.outfit, weaponColor: 0x38bdf8 });
+        aMesh.position.set((i + 1) * 4, 0, (i + 1) * 3);
+        worldGroup.add(aMesh);
+        allies.push({ name: member.name, mesh: aMesh, shootCd: 1.0 + i * 0.4 });
+      });
+
+      // Spawn Enemy AI
+      const enemyCount = selectedMode === 'br' ? 30 : 12;
+      for (let i = 0; i < enemyCount; i++) spawnEnemyAI();
+
+      updateHudCounters();
+    }
+
+    function fireWeapon() {
+      if (gamePhase !== 'playing') return;
       const now = performance.now();
+      const gun = GUNS_DB[state.equippedGun % GUNS_DB.length];
       if (now - player.lastShotTime < gun.rof) return;
       player.lastShotTime = now;
+      player.aimSnapTimer = 0.65;
 
       playGunshotSound(gun.pitch);
 
-      const origin = player.pos.clone().add(new THREE.Vector3(0, player.stance === 'prone' ? 0.4 : 1.45, 0));
+      const origin = new THREE.Vector3(
+        player.pos.x,
+        player.pos.y + (player.stance === 'prone' ? 0.55 : player.stance === 'crouch' ? 1.05 : 1.52),
+        player.pos.z
+      );
       const dir = new THREE.Vector3(
         -Math.sin(player.yaw) * Math.cos(player.pitch),
         Math.sin(player.pitch),
         -Math.cos(player.yaw) * Math.cos(player.pitch)
       ).normalize();
 
-      // Ray-march up to gun range checking walls first!
-      const steps = Math.floor(gun.range / 1.5);
+      let endPt = origin.clone().addScaledVector(dir, gun.range);
+      let hitEnemy = null;
+      let isHeadshot = false;
+
+      const steps = Math.floor(gun.range);
       for (let s = 1; s <= steps; s++) {
-        const pt = origin.clone().addScaledVector(dir, s * 1.5);
-        // Blocked by solid building or Gloo Wall!
-        const hitWall = checkSolidCollision(pt.x, pt.z, 0.2);
-        if (hitWall && pt.y <= hitWall.topY) {
+        const pt = origin.clone().addScaledVector(dir, s);
+        const wall = checkSolidCollision(pt.x, pt.z, 0.25);
+        if (wall && pt.y <= wall.topY) {
+          endPt.copy(pt);
           break;
         }
-        // Check enemy hit
-        for (let e of enemies) {
-          if (e.hp <= 0) continue;
-          const distXZ = Math.hypot(pt.x - e.mesh.position.x, pt.z - e.mesh.position.z);
-          if (distXZ < 0.75 && pt.y >= 0 && pt.y <= 2.05) {
-            const isHead = forceHeadshot || pt.y > 1.55;
-            const dmg = isHead ? 200 : gun.dmg;
-            e.hp -= dmg;
-            if (e.hp <= 0) {
-              eliminateEnemy(e, true);
-            } else if (e.hp < 70 && !e.knocked) {
-              e.knocked = true;
-              e.mesh.rotation.x = Math.PI * 0.42;
-            }
-            return;
+        for (let i = 0; i < enemies.length; i++) {
+          const en = enemies[i];
+          if (en.hp <= 0) continue;
+          const dx = pt.x - en.mesh.position.x;
+          const dz = pt.z - en.mesh.position.z;
+          if (Math.hypot(dx, dz) < 1.15 && pt.y >= en.mesh.position.y && pt.y <= en.mesh.position.y + 2.25) {
+            hitEnemy = en;
+            endPt.copy(pt);
+            isHeadshot = pt.y >= en.mesh.position.y + 1.58;
+            break;
           }
         }
+        if (hitEnemy) break;
       }
-    }
 
-    function eliminateEnemy(enemy, byPlayer = false) {
-      enemy.hp = 0;
-      worldGroup.remove(enemy.mesh);
+      // Bullet Tracer Line
+      const lineGeo = new THREE.BufferGeometry().setFromPoints([origin, endPt]);
+      const lineMat = new THREE.LineBasicMaterial({ color: isHeadshot ? 0xef4444 : 0xfbbf24 });
+      const tracer = new THREE.Line(lineGeo, lineMat);
+      worldGroup.add(tracer);
+      bullets.push({ mesh: tracer, ttl: 0.08 });
 
-      // Drop High-Level 3D Enemy Death Loot Crate with Glowing Trim
-      const crateGroup = new THREE.Group();
-      const box = new THREE.Mesh(
-        new THREE.BoxGeometry(1.05, 0.72, 1.05),
-        new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.75, roughness: 0.25 })
-      );
-      const goldBand = new THREE.Mesh(
-        new THREE.BoxGeometry(1.1, 0.16, 1.1),
-        new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xd97706, metalness: 0.9 })
-      );
-      goldBand.position.y = 0.18;
-      crateGroup.add(box, goldBand);
-      crateGroup.position.set(enemy.mesh.position.x, 0.38, enemy.mesh.position.z);
-      worldGroup.add(crateGroup);
-      lootItems.push({ mesh: crateGroup, type: 'medkit', gunIdx: 0 });
-
-      if (byPlayer) {
-        player.kills++;
-        state.xp += 25;
-        if (state.xp >= 100) {
-          state.level++;
-          state.xp -= 100;
+      if (hitEnemy) {
+        const dmg = isHeadshot ? Math.max(gun.headDmg, 200) : gun.dmg;
+        hitEnemy.hp -= dmg;
+        const hm = document.getElementById('ffHitMarker');
+        if (hm) {
+          hm.classList.remove('hidden');
+          setTimeout(() => hm.classList.add('hidden'), 110);
         }
-        saveState();
-      }
-
-      if (selectedMode === 'tdm' && player.kills < player.targetKills) {
-        spawnEnemyAI();
+        if (hitEnemy.hp <= 0) {
+          eliminateEnemy(hitEnemy, true);
+        }
       }
     }
 
     /* ============================================================================
-       MULTI-TOUCH CONTROLS, JOYSTICK, CAMERA SWIPE & FIRE DRAG-TO-HEADSHOT
+       SIMULTANEOUS MULTI-TOUCH CONTROLS, JOYSTICK, 360° CAMERA & CUSTOM HUD
     ============================================================================ */
-    const input = { moveX: 0, moveZ: 0 };
+    const keysPressed = {};
+    let joyVec = { x: 0, y: 0 };
     let joyTouchId = null;
     let camTouchId = null;
-    let lastCamX = 0, lastCamY = 0;
+    let camLastPos = { x: 0, y: 0 };
     let fireTouchId = null;
     let fireStartY = 0;
-    let firingActive = false;
-    let hudEditMode = false;
+    let isFiringHold = false;
 
     const ctrlJoystick = document.getElementById('ctrlJoystick');
     const joystickKnob = document.getElementById('joystickKnob');
+    const touchCameraZone = document.getElementById('touchCameraZone');
+    const ctrlFire = document.getElementById('ctrlFire');
+    const ctrlFireLeft = document.getElementById('ctrlFireLeft');
+
+    function updateJoystickKnob(dx, dy) {
+      const maxR = 32;
+      const len = Math.hypot(dx, dy);
+      if (len > maxR) {
+        dx = (dx / len) * maxR;
+        dy = (dy / len) * maxR;
+      }
+      joystickKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+      joyVec.x = dx / maxR;
+      joyVec.y = dy / maxR;
+    }
 
     ctrlJoystick.addEventListener('touchstart', (e) => {
       if (hudEditMode) return;
-      e.preventDefault();
+      e.stopPropagation();
       const t = e.changedTouches[0];
       joyTouchId = t.identifier;
-      updateJoystick(t);
+      const rect = ctrlJoystick.getBoundingClientRect();
+      updateJoystickKnob(t.clientX - (rect.left + rect.width / 2), t.clientY - (rect.top + rect.height / 2));
     }, { passive: false });
 
     ctrlJoystick.addEventListener('touchmove', (e) => {
-      if (hudEditMode) return;
-      e.preventDefault();
-      for (let t of e.changedTouches) {
-        if (t.identifier === joyTouchId) updateJoystick(t);
+      if (hudEditMode || joyTouchId === null) return;
+      e.stopPropagation();
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        const t = e.changedTouches[i];
+        if (t.identifier === joyTouchId) {
+          const rect = ctrlJoystick.getBoundingClientRect();
+          updateJoystickKnob(t.clientX - (rect.left + rect.width / 2), t.clientY - (rect.top + rect.height / 2));
+        }
       }
     }, { passive: false });
 
-    ctrlJoystick.addEventListener('touchend', (e) => {
-      for (let t of e.changedTouches) {
-        if (t.identifier === joyTouchId) {
+    function releaseJoystick(e) {
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        if (e.changedTouches[i].identifier === joyTouchId) {
           joyTouchId = null;
-          input.moveX = 0; input.moveZ = 0;
-          joystickKnob.style.transform = 'translate(0px, 0px)';
+          updateJoystickKnob(0, 0);
         }
       }
-    });
-
-    function updateJoystick(touch) {
-      const rect = ctrlJoystick.getBoundingClientRect();
-      const cx = rect.left + rect.width / 2;
-      const cy = rect.top + rect.height / 2;
-      const maxR = rect.width * 0.36;
-      let dx = touch.clientX - cx;
-      let dy = touch.clientY - cy;
-      const dist = Math.hypot(dx, dy);
-      if (dist > maxR) {
-        dx = (dx / dist) * maxR;
-        dy = (dy / dist) * maxR;
-      }
-      joystickKnob.style.transform = `translate(${dx}px, ${dy}px)`;
-      input.moveX = dx / maxR;
-      input.moveZ = dy / maxR;
     }
+    ctrlJoystick.addEventListener('touchend', releaseJoystick);
+    ctrlJoystick.addEventListener('touchcancel', releaseJoystick);
 
-    // 360° Touch Camera Look (Up, Down, Left, Right across the screen)
-    const touchCameraZone = document.getElementById('touchCameraZone');
+    // 360° Finger Touch Camera Swipe (Tracks its own touchId independently)
     touchCameraZone.addEventListener('touchstart', (e) => {
       if (hudEditMode) return;
-      for (let t of e.changedTouches) {
-        if (t.identifier !== joyTouchId && camTouchId === null) {
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        const t = e.changedTouches[i];
+        if (t.identifier !== joyTouchId && t.identifier !== fireTouchId && camTouchId === null) {
           camTouchId = t.identifier;
-          lastCamX = t.clientX;
-          lastCamY = t.clientY;
-          break;
+          camLastPos = { x: t.clientX, y: t.clientY };
         }
       }
-    }, { passive: true });
+    }, { passive: false });
 
     touchCameraZone.addEventListener('touchmove', (e) => {
-      if (hudEditMode) return;
-      for (let t of e.changedTouches) {
+      if (hudEditMode || camTouchId === null) return;
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        const t = e.changedTouches[i];
         if (t.identifier === camTouchId) {
-          const dx = t.clientX - lastCamX;
-          const dy = t.clientY - lastCamY;
-          player.yaw -= dx * 0.0075;
-          player.pitch = Math.max(-0.85, Math.min(0.85, player.pitch - dy * 0.0065));
-          lastCamX = t.clientX;
-          lastCamY = t.clientY;
+          const dx = t.clientX - camLastPos.x;
+          const dy = t.clientY - camLastPos.y;
+          camLastPos = { x: t.clientX, y: t.clientY };
+          player.yaw -= dx * 0.0065;
+          player.pitch = Math.max(-0.55, Math.min(0.75, player.pitch - dy * 0.0045));
         }
       }
-    }, { passive: true });
+    }, { passive: false });
 
-    touchCameraZone.addEventListener('touchend', (e) => {
-      for (let t of e.changedTouches) {
-        if (t.identifier === camTouchId) camTouchId = null;
+    function releaseCamTouch(e) {
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        if (e.changedTouches[i].identifier === camTouchId) camTouchId = null;
       }
-    });
+    }
+    touchCameraZone.addEventListener('touchend', releaseCamTouch);
+    touchCameraZone.addEventListener('touchcancel', releaseCamTouch);
 
-    // Fire Button with 360° Finger Drag & Upward Headshot Mechanics
-    const ctrlFire = document.getElementById('ctrlFire');
-    let lastFireX = 0, lastFireY = 0;
-    ctrlFire.addEventListener('pointerdown', (e) => {
+    // Fire Button with Upward Drag-to-Headshot
+    ctrlFire.addEventListener('touchstart', (e) => {
       if (hudEditMode) return;
-      firingActive = true;
-      fireStartY = e.clientY;
-      lastFireX = e.clientX;
-      lastFireY = e.clientY;
-      firePlayerWeapon(false);
-    });
-    window.addEventListener('pointermove', (e) => {
-      if (firingActive && !hudEditMode) {
-        const dx = e.clientX - lastFireX;
-        const dy = e.clientY - lastFireY;
-        player.yaw -= dx * 0.0075;
-        player.pitch = Math.max(-0.85, Math.min(0.85, player.pitch - dy * 0.0065));
-        lastFireX = e.clientX;
-        lastFireY = e.clientY;
+      e.stopPropagation();
+      const t = e.changedTouches[0];
+      fireTouchId = t.identifier;
+      fireStartY = t.clientY;
+      isFiringHold = true;
+      fireWeapon();
+    }, { passive: false });
 
-        const dragUp = fireStartY - e.clientY;
-        if (dragUp > 24) {
-          firePlayerWeapon(true); // Drag-up headshot lock!
-        } else {
-          firePlayerWeapon(false);
+    ctrlFire.addEventListener('touchmove', (e) => {
+      if (hudEditMode || fireTouchId === null) return;
+      e.stopPropagation();
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        const t = e.changedTouches[i];
+        if (t.identifier === fireTouchId) {
+          const dragUp = fireStartY - t.clientY;
+          if (dragUp > 4) {
+            player.pitch = Math.min(0.75, player.pitch + dragUp * 0.0012);
+            fireStartY = t.clientY;
+          }
         }
       }
-    });
-    window.addEventListener('pointerup', () => { firingActive = false; });
+    }, { passive: false });
 
-    document.getElementById('ctrlFireLeft').addEventListener('pointerdown', () => { if (!hudEditMode) firePlayerWeapon(false); });
-    document.getElementById('ctrlJump').addEventListener('pointerdown', () => {
-      if (!hudEditMode && player.grounded) {
-        player.vel.y = 8.4;
-        player.grounded = false;
-        player.stance = 'stand';
+    function releaseFireTouch(e) {
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        if (e.changedTouches[i].identifier === fireTouchId) {
+          fireTouchId = null;
+          isFiringHold = false;
+        }
+      }
+    }
+    ctrlFire.addEventListener('touchend', releaseFireTouch);
+    ctrlFire.addEventListener('touchcancel', releaseFireTouch);
+
+    ctrlFireLeft.addEventListener('pointerdown', (e) => { if (!hudEditMode) { e.stopPropagation(); isFiringHold = true; fireWeapon(); } });
+    window.addEventListener('pointerup', () => { isFiringHold = false; });
+
+    // Jump, Crouch, Prone, Scope, Sprint, Gloo, Medkit, Interact, Skill, Emote
+    document.getElementById('ctrlJump').addEventListener('pointerdown', (e) => {
+      if (hudEditMode) return; e.stopPropagation();
+      if (player.grounded) { player.vel.y = 7.8; player.grounded = false; player.stance = 'stand'; }
+    });
+    document.getElementById('ctrlCrouch').addEventListener('pointerdown', (e) => {
+      if (hudEditMode) return; e.stopPropagation();
+      player.stance = player.stance === 'crouch' ? 'stand' : 'crouch';
+    });
+    document.getElementById('ctrlProne').addEventListener('pointerdown', (e) => {
+      if (hudEditMode) return; e.stopPropagation();
+      player.stance = player.stance === 'prone' ? 'stand' : 'prone';
+    });
+    document.getElementById('ctrlScope').addEventListener('pointerdown', (e) => {
+      if (hudEditMode) return; e.stopPropagation();
+      player.scoped = !player.scoped;
+      camera.fov = player.scoped ? 30 : 62;
+      camera.updateProjectionMatrix();
+      document.getElementById('scopeOverlay').classList.toggle('hidden', !player.scoped);
+    });
+    document.getElementById('ctrlSprint').addEventListener('pointerdown', (e) => {
+      if (hudEditMode) return; e.stopPropagation();
+      player.sprinting = !player.sprinting;
+      document.getElementById('ctrlSprint').classList.toggle('border-emerald-400', player.sprinting);
+    });
+    document.getElementById('ctrlGloo').addEventListener('pointerdown', (e) => {
+      if (hudEditMode) return; e.stopPropagation();
+      deployGlooWall();
+    });
+    document.getElementById('ctrlMedkit').addEventListener('pointerdown', (e) => {
+      if (hudEditMode) return; e.stopPropagation();
+      if (player.medkits > 0 && player.hp < player.maxHp && player.healingTimer <= 0) {
+        player.healingTimer = 1.6;
       }
     });
-    document.getElementById('ctrlCrouch').addEventListener('pointerdown', () => {
-      if (!hudEditMode) player.stance = player.stance === 'crouch' ? 'stand' : 'crouch';
-    });
-    document.getElementById('ctrlProne').addEventListener('pointerdown', () => {
-      if (!hudEditMode) player.stance = player.stance === 'prone' ? 'stand' : 'prone';
-    });
-    document.getElementById('ctrlSprint').addEventListener('pointerdown', () => {
-      if (!hudEditMode) player.sprinting = !player.sprinting;
-    });
-    document.getElementById('ctrlScope').addEventListener('pointerdown', () => {
-      if (!hudEditMode) {
-        player.scoped = !player.scoped;
-        document.getElementById('scopeOverlay').classList.toggle('hidden', !player.scoped);
-        camera.fov = player.scoped ? 26 : 62;
-        camera.updateProjectionMatrix();
-      }
-    });
-    document.getElementById('ctrlGloo').addEventListener('pointerdown', () => {
-      if (!hudEditMode) deployGlooWall();
-    });
-    document.getElementById('ctrlMedkit').addEventListener('pointerdown', () => {
-      if (!hudEditMode && player.medkits > 0 && player.hp < player.maxHp && player.healingTimer <= 0) {
-        player.healingTimer = 2.2; // 2.2s radial progress ring -> +50% HP
-      }
-    });
-    document.getElementById('ctrlInteract').addEventListener('pointerdown', () => {
-      if (hudEditMode) return;
+    document.getElementById('ctrlInteract').addEventListener('pointerdown', (e) => {
+      if (hudEditMode) return; e.stopPropagation();
       if (player.inVehicle) {
         player.inVehicle = null;
-        return;
+        player.pos.x += 2.2;
+      } else {
+        const nearVeh = vehicles.find(v => v.mesh.position.distanceTo(player.pos) < 5.5);
+        if (nearVeh) player.inVehicle = nearVeh;
       }
-      for (let v of vehicles) {
-        if (player.pos.distanceTo(v.mesh.position) < 4.5) {
-          player.inVehicle = v;
-          break;
+    });
+    document.getElementById('ctrlSkill').addEventListener('pointerdown', (e) => {
+      if (hudEditMode) return; e.stopPropagation();
+      player.shield = Math.min(100, player.shield + 40);
+      player.vel.y = Math.max(player.vel.y, 6.5);
+    });
+
+    const hudEmotePopup = document.getElementById('hudEmotePopup');
+    document.getElementById('ctrlEmote').addEventListener('pointerdown', (e) => {
+      if (hudEditMode) return; e.stopPropagation();
+      hudEmotePopup.classList.toggle('hidden');
+      renderHudEmotes();
+    });
+    function renderHudEmotes() {
+      hudEmotePopup.innerHTML = '';
+      state.quickEmotes.forEach(emIdx => {
+        const label = EMOTES_LIST[emIdx % EMOTES_LIST.length];
+        const b = document.createElement('button');
+        b.className = 'px-1.5 py-1 rounded bg-slate-800 hover:bg-amber-500/30 text-[9px] font-bold text-white truncate';
+        b.textContent = label;
+        b.onclick = () => {
+          hudEmotePopup.classList.add('hidden');
+          if (player.mesh) player.mesh.rotation.y += Math.PI * 2;
+        };
+        hudEmotePopup.appendChild(b);
+      });
+    }
+
+    // Keyboard Support (WASD, Space, C, Z, Shift, F, Mouse)
+    window.addEventListener('keydown', (e) => {
+      keysPressed[e.code] = true;
+      if (e.code === 'Space' && player.grounded && gamePhase === 'playing') {
+        player.vel.y = 7.8; player.grounded = false; player.stance = 'stand';
+      }
+      if (e.code === 'KeyC') player.stance = player.stance === 'crouch' ? 'stand' : 'crouch';
+      if (e.code === 'KeyZ') player.stance = player.stance === 'prone' ? 'stand' : 'prone';
+      if (e.code === 'ShiftLeft') player.sprinting = true;
+      if (e.code === 'KeyF') {
+        if (player.inVehicle) { player.inVehicle = null; player.pos.x += 2.2; }
+        else {
+          const nearVeh = vehicles.find(v => v.mesh.position.distanceTo(player.pos) < 5.5);
+          if (nearVeh) player.inVehicle = nearVeh;
         }
       }
     });
-    document.getElementById('ctrlEmote').addEventListener('pointerdown', () => {
-      if (!hudEditMode) document.getElementById('hudEmotePopup').classList.toggle('hidden');
+    window.addEventListener('keyup', (e) => {
+      keysPressed[e.code] = false;
+      if (e.code === 'ShiftLeft') player.sprinting = false;
     });
 
-    // Keyboard Support (WASD + Space + Shift + C + Z + F)
-    const keysDown = {};
-    window.addEventListener('keydown', (e) => {
-      keysDown[e.code] = true;
-      if (e.code === 'Space' && player.grounded && gamePhase === 'playing') { player.vel.y = 7.8; player.grounded = false; }
-      if (e.code === 'KeyC') player.stance = player.stance === 'crouch' ? 'stand' : 'crouch';
-      if (e.code === 'KeyZ') player.stance = player.stance === 'prone' ? 'stand' : 'prone';
-      if (e.code === 'KeyG') deployGlooWall();
-    });
-    window.addEventListener('keyup', (e) => { keysDown[e.code] = false; });
+    // Custom HUD Drag & Save
+    let hudEditMode = false;
+    let draggedCtrl = null;
+    let dragOffset = { x: 0, y: 0 };
 
-    /* ============================================================================
-       CUSTOM HUD DRAG, RESIZE & LOCALSTORAGE SAVE SYSTEM
-    ============================================================================ */
-    let activeDragCtrl = null;
-    let dragOffsetX = 0, dragOffsetY = 0;
-
-    document.querySelectorAll('.hud-ctrl').forEach(el => {
-      const id = el.dataset.hudId;
-      if (state.hudLayout[id]) {
-        Object.assign(el.style, state.hudLayout[id]);
-      }
-      el.addEventListener('pointerdown', (e) => {
-        if (!hudEditMode) return;
-        e.stopPropagation();
-        activeDragCtrl = el;
-        const rect = el.getBoundingClientRect();
-        dragOffsetX = e.clientX - rect.left;
-        dragOffsetY = e.clientY - rect.top;
-      });
-    });
-
-    window.addEventListener('pointermove', (e) => {
-      if (!hudEditMode || !activeDragCtrl) return;
-      activeDragCtrl.style.left = (e.clientX - dragOffsetX) + 'px';
-      activeDragCtrl.style.top = (e.clientY - dragOffsetY) + 'px';
-      activeDragCtrl.style.right = 'auto';
-      activeDragCtrl.style.bottom = 'auto';
-    });
-    window.addEventListener('pointerup', () => { activeDragCtrl = null; });
-
-    document.getElementById('hudSizeSlider').addEventListener('input', (e) => {
-      if (activeDragCtrl) activeDragCtrl.style.transform = `scale(${e.target.value})`;
-    });
-    document.getElementById('hudAlphaSlider').addEventListener('input', (e) => {
-      document.querySelectorAll('.hud-ctrl').forEach(c => c.style.opacity = e.target.value);
-    });
-    document.getElementById('btnSaveHudLayout').addEventListener('click', () => {
+    function setHudEditMode(active) {
+      hudEditMode = active;
+      document.getElementById('hud').classList.toggle('hud-editing', active);
+      document.getElementById('hudEditorBar').classList.toggle('hidden', !active);
+    }
+    document.getElementById('btnToggleHudEdit').onclick = () => setHudEditMode(!hudEditMode);
+    document.getElementById('btnSettingsOpenHud').onclick = () => {
+      document.getElementById('modalSettings').classList.add('hidden');
+      setHudEditMode(true);
+    };
+    document.getElementById('btnSaveHudLayout').onclick = () => {
       document.querySelectorAll('.hud-ctrl').forEach(el => {
-        state.hudLayout[el.dataset.hudId] = {
-          left: el.style.left, top: el.style.top, right: el.style.right, bottom: el.style.bottom,
-          transform: el.style.transform, opacity: el.style.opacity
-        };
+        const id = el.dataset.hudId;
+        if (!id) return;
+        state.hudLayout[id] = { left: el.style.left, top: el.style.top, right: el.style.right, bottom: el.style.bottom };
       });
       saveState();
-      toggleHudEditor(false);
-    });
-    document.getElementById('btnResetHudLayout').addEventListener('click', () => {
+      setHudEditMode(false);
+    };
+    document.getElementById('btnResetHudLayout').onclick = () => {
       state.hudLayout = {};
       saveState();
       location.reload();
-    });
+    };
+    document.getElementById('hudSizeSlider').oninput = (e) => {
+      const s = e.target.value;
+      document.querySelectorAll('.hud-ctrl').forEach(el => { el.style.transform = `scale(${s})`; });
+    };
+    document.getElementById('hudAlphaSlider').oninput = (e) => {
+      const a = e.target.value;
+      document.querySelectorAll('.hud-ctrl').forEach(el => { el.style.opacity = a; });
+    };
 
-    function toggleHudEditor(force) {
-      hudEditMode = typeof force === 'boolean' ? force : !hudEditMode;
-      document.getElementById('hud').classList.toggle('hud-editing', hudEditMode);
-      document.getElementById('hudEditorBar').classList.toggle('hidden', !hudEditMode);
+    document.querySelectorAll('.hud-ctrl').forEach(el => {
+      el.addEventListener('pointerdown', (e) => {
+        if (!hudEditMode) return;
+        e.stopPropagation();
+        draggedCtrl = el;
+        const rect = el.getBoundingClientRect();
+        dragOffset = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+      });
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!hudEditMode || !draggedCtrl) return;
+      const nx = Math.max(8, Math.min(window.innerWidth - 60, e.clientX - dragOffset.x));
+      const ny = Math.max(40, Math.min(window.innerHeight - 60, e.clientY - dragOffset.y));
+      draggedCtrl.style.left = nx + 'px';
+      draggedCtrl.style.top = ny + 'px';
+      draggedCtrl.style.right = 'auto';
+      draggedCtrl.style.bottom = 'auto';
+    });
+    window.addEventListener('pointerup', () => { draggedCtrl = null; });
+
+    function applySavedHudLayout() {
+      Object.entries(state.hudLayout || {}).forEach(([id, pos]) => {
+        const el = document.querySelector(`.hud-ctrl[data-hud-id="${id}"]`);
+        if (el && pos) {
+          if (pos.left) el.style.left = pos.left;
+          if (pos.top) el.style.top = pos.top;
+          if (pos.right) el.style.right = pos.right;
+          if (pos.bottom) el.style.bottom = pos.bottom;
+        }
+      });
     }
 
     /* ============================================================================
-       UI BINDINGS: STRICT INVITE-ONLY LOBBY, PROFILE 3D PREVIEW, STORE & EVENTS
+       UI MODALS, LOBBY SQUAD, STORE, LUCKY EVENT SPIN, PROFILE & MATCH LIFECYCLE
     ============================================================================ */
     function getRankName(pts) {
-      if (pts >= 1000) return 'MASTER';
-      if (pts >= 600) return 'HEROIC';
-      if (pts >= 300) return 'GOLD II';
+      if (pts >= 500) return 'HEROIC';
+      if (pts >= 350) return 'DIAMOND';
+      if (pts >= 220) return 'GOLD III';
       return 'SILVER I';
     }
 
-    function refreshLobbyUI() {
+    function updateLobbyUI() {
       document.getElementById('lobbyPlayerName').textContent = state.name;
       document.getElementById('lobbyAvatarBadge').textContent = state.name.charAt(0).toUpperCase();
       document.getElementById('lobbyUidText').textContent = state.uid;
       document.getElementById('lobbyGoldText').textContent = state.gold.toLocaleString();
       document.getElementById('lobbyTokensText').textContent = state.tokens;
       document.getElementById('lobbyLevelNum').textContent = state.level;
-      document.getElementById('lobbyLevelBar').style.width = `${Math.min(100, state.xp)}%`;
+      document.getElementById('lobbyLevelBar').style.width = `${Math.min(100, Math.max(10, state.xp))}%`;
       document.getElementById('lobbyLikesCount').textContent = state.likes;
       document.getElementById('lobbyRankBadge').textContent = getRankName(state.rankPoints);
 
-      // Update Invite-Only Squad UI
       const squadBanner = document.getElementById('lobbySquadBanner');
       const invitedList = document.getElementById('lobbyInvitedList');
       const chatBox = document.getElementById('lobbyChatBox');
 
-      if (invitedLobbySquad.length === 0) {
+      if (invitedLobbySquad.length > 0) {
+        squadBanner.classList.remove('hidden');
+        chatBox.classList.remove('hidden');
+        document.getElementById('lobbySquadNames').textContent = `Squad (${invitedLobbySquad.length + 1}/4): ${invitedLobbySquad.map(m => m.name).join(', ')}`;
+        invitedList.innerHTML = invitedLobbySquad.map(m =>
+          `<div class="flex items-center justify-between bg-white/5 rounded px-1.5 py-0.5"><span class="font-bold text-emerald-300">${m.name}</span><span class="text-[8px] text-slate-400">READY</span></div>`
+        ).join('');
+      } else {
         squadBanner.classList.add('hidden');
         chatBox.classList.add('hidden');
         invitedList.innerHTML = `<div class="text-slate-500 italic">Solo in Lobby. Invite a friend by UID to appear here!</div>`;
-      } else {
-        squadBanner.classList.remove('hidden');
-        chatBox.classList.remove('hidden');
-        document.getElementById('lobbySquadNames').textContent = `Squad (${invitedLobbySquad.length + 1}/4): ` + invitedLobbySquad.map(m => m.name).join(', ');
-        invitedList.innerHTML = invitedLobbySquad.map(m => `
-          <div class="flex items-center justify-between bg-slate-900/80 px-1.5 py-0.5 rounded border border-emerald-500/30">
-            <span class="font-bold text-emerald-300">${m.name}</span>
-            <span class="text-[8px] text-amber-300">${m.rank}</span>
-          </div>
-        `).join('');
       }
-      rebuildLobbyStage();
     }
 
-    function invitePlayerToLobby(playerObj) {
-      if (invitedLobbySquad.some(m => m.uid === playerObj.uid)) return;
-      if (invitedLobbySquad.length >= 3) return;
-      invitedLobbySquad.push(playerObj);
-      refreshLobbyUI();
-      const chatMsgs = document.getElementById('lobbyChatMessages');
-      chatMsgs.innerHTML += `<div class="text-emerald-300"><b>${playerObj.name}</b> joined your lobby!</div>`;
+    function updateHudCounters() {
+      document.getElementById('hudHpText').textContent = Math.max(0, Math.round(player.hp));
+      document.getElementById('hudShieldText').textContent = Math.max(0, Math.round(player.shield));
+      document.getElementById('hudHpBar').style.width = `${Math.max(0, Math.min(100, (player.hp / player.maxHp) * 100))}%`;
+      document.getElementById('hudKills').textContent = player.kills;
+      document.getElementById('hudTargetKills').textContent = player.targetKills;
+      document.getElementById('hudAlive').textContent = enemies.length + 1 + allies.length;
+      document.getElementById('hudMedkitCount').textContent = player.medkits;
+      document.getElementById('hudWeaponName').textContent = GUNS_DB[state.equippedGun % GUNS_DB.length].name;
     }
 
-    // Leave Squad -> Immediately removes invited players from lobby & 3D stage!
-    document.getElementById('btnLeaveSquad').addEventListener('click', () => {
-      invitedLobbySquad = [];
-      refreshLobbyUI();
-    });
-
-    document.getElementById('btnSendLobbyChat').addEventListener('click', () => {
-      const inp = document.getElementById('lobbyChatInput');
-      const msg = inp.value.trim();
-      if (!msg) return;
-      const box = document.getElementById('lobbyChatMessages');
-      box.innerHTML += `<div><b class="text-amber-300">You:</b> ${msg}</div>`;
-      inp.value = '';
-      if (invitedLobbySquad.length > 0) {
-        setTimeout(() => {
-          const mate = invitedLobbySquad[0];
-          box.innerHTML += `<div><b class="text-sky-300">${mate.name}:</b> Ready for Booyah! 🔥</div>`;
-          box.scrollTop = box.scrollHeight;
-        }, 650);
-      }
-    });
-
-    // Open Profile (Self or Inspected Friend) with Live 3D Avatar Preview
-    let inspectedProfile = null;
-    function openProfileModal(target = null) {
-      inspectedProfile = target;
-      const isSelf = !target;
-      const data = isSelf ? {
-        name: state.name, uid: state.uid, rank: getRankName(state.rankPoints),
-        level: state.level, likes: state.likes, gender: state.gender, outfit: state.outfit
-      } : target;
-
-      document.getElementById('profileNameInput').value = data.name;
-      document.getElementById('profileNameInput').disabled = !isSelf;
-      document.getElementById('btnSaveProfileName').classList.toggle('hidden', !isSelf);
-      document.getElementById('profileUidVal').textContent = data.uid;
-      document.getElementById('profileRankVal').textContent = data.rank;
-      document.getElementById('profileLevelVal').textContent = 'LV. ' + data.level;
-      document.getElementById('profileLikesVal').textContent = '👍 ' + data.likes;
-
-      while (profileScene.children.length > 2) profileScene.remove(profileScene.children[2]);
-      profilePreviewGroup = createAnatomicalAvatar({ gender: data.gender, outfitIdx: data.outfit });
-      profileScene.add(profilePreviewGroup);
-
-      document.getElementById('modalProfile').classList.remove('hidden');
-      setTimeout(() => {
-        const rect = profileCanvas.parentElement.getBoundingClientRect();
-        profileRenderer.setSize(rect.width, rect.height);
-        profileCam.aspect = rect.width / rect.height;
-        profileCam.updateProjectionMatrix();
-      }, 30);
-    }
-
-    document.getElementById('btnOpenProfile').addEventListener('click', () => openProfileModal(null));
-    document.getElementById('btnSaveProfileName').addEventListener('click', () => {
-      const val = document.getElementById('profileNameInput').value.trim();
-      if (val) { state.name = val; saveState(); refreshLobbyUI(); }
-    });
-    document.getElementById('btnGiveProfileLike').addEventListener('click', () => {
-      if (!inspectedProfile) {
-        state.likes++;
-        saveState();
-        document.getElementById('profileLikesVal').textContent = '👍 ' + state.likes;
-        refreshLobbyUI();
-      } else {
-        inspectedProfile.likes++;
-        document.getElementById('profileLikesVal').textContent = '👍 ' + inspectedProfile.likes;
-      }
-    });
-
-    // Friends UID Modal
-    function renderOnlineDirectory() {
-      const list = document.getElementById('onlinePlayersList');
-      list.innerHTML = ONLINE_DIRECTORY.map((p, idx) => `
-        <div class="flex items-center justify-between bg-slate-900/90 p-2 rounded-xl border border-white/10">
-          <div>
-            <div class="text-xs font-extrabold text-white">${p.name} <span class="text-[9px] text-amber-300">(${p.rank})</span></div>
-            <div class="text-[9px] font-mono text-slate-400">${p.uid} • LV.${p.level} • 👍${p.likes}</div>
-          </div>
-          <div class="flex gap-1.5">
-            <button data-inspect="${idx}" class="btn-inspect-id px-2 py-1 rounded bg-sky-500/25 border border-sky-400/50 text-[10px] font-bold text-sky-300">👁️ ID</button>
-            <button data-invite="${idx}" class="btn-invite-id px-2.5 py-1 rounded aaa-gold-btn text-[10px] font-extrabold text-slate-950">INVITE</button>
-          </div>
-        </div>
-      `).join('');
-
-      list.querySelectorAll('.btn-inspect-id').forEach(b => {
-        b.addEventListener('click', () => {
-          document.getElementById('modalFriends').classList.add('hidden');
-          openProfileModal(ONLINE_DIRECTORY[b.dataset.inspect]);
-        });
-      });
-      list.querySelectorAll('.btn-invite-id').forEach(b => {
-        b.addEventListener('click', () => {
-          invitePlayerToLobby(ONLINE_DIRECTORY[b.dataset.invite]);
-          document.getElementById('modalFriends').classList.add('hidden');
-        });
-      });
-    }
-
-    document.getElementById('btnNavFriends').addEventListener('click', () => { renderOnlineDirectory(); document.getElementById('modalFriends').classList.remove('hidden'); });
-    document.getElementById('btnQuickInviteOpen').addEventListener('click', () => { renderOnlineDirectory(); document.getElementById('modalFriends').classList.remove('hidden'); });
-    document.getElementById('btnInviteByUid').addEventListener('click', () => {
-      const uidVal = document.getElementById('inputFriendUid').value.trim().toUpperCase();
-      if (!uidVal) return;
-      const found = ONLINE_DIRECTORY.find(p => p.uid === uidVal) || {
-        uid: uidVal, name: 'PLAYER_' + uidVal.slice(-4), rank: 'GOLD I', level: 18, likes: 95, gender: 'boy', outfit: 1
-      };
-      invitePlayerToLobby(found);
-      document.getElementById('inputFriendUid').value = '';
-      document.getElementById('modalFriends').classList.add('hidden');
-    });
-
-    // Copy UID
-    document.getElementById('btnCopyUid').addEventListener('click', () => {
-      const ta = document.createElement('textarea');
-      ta.value = state.uid;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      document.body.removeChild(ta);
-      document.getElementById('btnCopyUid').textContent = 'COPIED!';
-      setTimeout(() => document.getElementById('btnCopyUid').textContent = 'COPY', 1200);
-    });
-
-    // Voice Chat Toggle
-    let micActive = false;
-    function toggleVoiceMic() {
-      micActive = !micActive;
-      document.getElementById('lobbyMicLabel').textContent = micActive ? 'VOICE: LIVE' : 'VOICE: OFF';
-      document.getElementById('lobbyMicIcon').textContent = micActive ? '🟢' : '🎙️';
-      document.getElementById('btnHudMic').textContent = micActive ? '🟢' : '🎙️';
-    }
-    document.getElementById('btnLobbyVoiceMic').addEventListener('click', toggleVoiceMic);
-    document.getElementById('btnHudMic').addEventListener('click', toggleVoiceMic);
-
-    // Store Tabs & Items
-    function renderStoreTab(tab = 'guns') {
-      const grid = document.getElementById('storeItemsGrid');
-      let items = [];
-      if (tab === 'guns') items = GUNS_DB.map((g, i) => ({ name: g.name, sub: `DMG ${g.dmg} • ROF ${g.rof}ms`, idx: i, type: 'gun' }));
-      else if (tab === 'pets') items = PETS_DB.map((p, i) => ({ name: `${p.icon} ${p.name}`, sub: 'Loyal Companion', idx: p.id, type: 'pet' }));
-      else items = Array.from({ length: 30 }, (_, i) => ({ name: `${tab.toUpperCase()} #${i + 1}`, sub: 'Mythic HDR Skin', idx: i, type: tab }));
-
-      grid.innerHTML = items.map(it => `
-        <div class="bg-slate-900/90 border border-white/10 rounded-xl p-2 flex flex-col justify-between">
-          <div>
-            <div class="text-xs font-extrabold text-white truncate">${it.name}</div>
-            <div class="text-[9px] text-slate-400">${it.sub}</div>
-          </div>
-          <button data-type="${it.type}" data-idx="${it.idx}" class="btn-equip-item mt-2 w-full py-1 rounded bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-[10px]">
-            EQUIP
-          </button>
-        </div>
-      `).join('');
-
-      grid.querySelectorAll('.btn-equip-item').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const { type, idx } = btn.dataset;
-          if (type === 'gun') state.equippedGun = Number(idx);
-          if (type === 'pet') state.equippedPet = idx;
-          saveState();
-          refreshLobbyUI();
-          btn.textContent = 'EQUIPPED ✓';
-        });
-      });
-    }
-
-    document.getElementById('btnNavStore').addEventListener('click', () => { renderStoreTab('guns'); document.getElementById('modalStore').classList.remove('hidden'); });
-    document.querySelectorAll('.store-tab').forEach(t => {
-      t.addEventListener('click', () => {
-        document.querySelectorAll('.store-tab').forEach(x => x.className = 'store-tab px-2.5 py-1 rounded-lg bg-slate-800 text-white text-[10px] font-bold');
-        t.className = 'store-tab px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 text-[10px] font-extrabold';
-        renderStoreTab(t.dataset.tab);
-      });
-    });
-
-    // Event Spin Logic
-    document.getElementById('btnNavEvent').addEventListener('click', () => document.getElementById('modalEvent').classList.remove('hidden'));
-    function runEventSpin(count) {
-      const tokenCost = count;
-      const goldCost = count * 100;
-      if (state.tokens >= tokenCost) state.tokens -= tokenCost;
-      else if (state.gold >= goldCost) state.gold -= goldCost;
-      else {
-        document.getElementById('eventSpinResult').textContent = 'Not enough Gold or Tokens!';
-        return;
-      }
-      const prizes = ['👑 IGNIS X-SUIT', '🐉 EVO AK-47', '🌊 POSEIDON X-SUIT', '🐅 BENGAL TIGER PET', '🪙 +500 BONUS GOLD'];
-      const won = prizes[Math.floor(Math.random() * prizes.length)];
-      if (won.includes('GOLD')) state.gold += 500;
-      if (won.includes('IGNIS')) state.outfit = 2;
-      if (won.includes('POSEIDON')) state.outfit = 3;
-      saveState();
-      refreshLobbyUI();
-      document.getElementById('eventSpinResult').textContent = `🎉 YOU WON: ${won}!`;
-    }
-    document.getElementById('btnSpin1').addEventListener('click', () => runEventSpin(1));
-    document.getElementById('btnSpin10').addEventListener('click', () => runEventSpin(10));
-
-    // Character & Emotes Modal
-    document.getElementById('btnNavAvatar').addEventListener('click', () => {
-      document.getElementById('outfitSelectorGrid').innerHTML = OUTFITS.map((o, i) => `
-        <button data-o="${i}" class="btn-pick-outfit p-2 rounded-lg bg-slate-900 border border-white/15 text-[10px] font-bold text-white">${o.name}</button>
-      `).join('');
-      document.querySelectorAll('.btn-pick-outfit').forEach(b => b.addEventListener('click', () => {
-        state.outfit = Number(b.dataset.o); saveState(); refreshLobbyUI();
-      }));
-
-      document.getElementById('emoteSelectorGrid').innerHTML = EMOTES_LIST.map((em, i) => `
-        <button data-em="${i}" class="btn-pick-emote p-1.5 rounded bg-slate-900 border border-white/10 text-[9px] text-amber-200 truncate">${em}</button>
-      `).join('');
-      document.querySelectorAll('.btn-pick-emote').forEach(b => b.addEventListener('click', () => {
-        const idx = Number(b.dataset.em);
-        state.quickEmotes.pop();
-        state.quickEmotes.unshift(idx);
-        saveState();
-      }));
-      document.getElementById('modalAvatar').classList.remove('hidden');
-    });
-    document.getElementById('btnGenderBoy').addEventListener('click', () => { state.gender = 'boy'; saveState(); refreshLobbyUI(); });
-    document.getElementById('btnGenderGirl').addEventListener('click', () => { state.gender = 'girl'; saveState(); refreshLobbyUI(); });
-
-    // 100 Levels Grid Modal
-    document.getElementById('btnNavLevels').addEventListener('click', () => {
-      const grid = document.getElementById('levelsGrid');
-      grid.innerHTML = Array.from({ length: 100 }, (_, i) => {
-        const lv = i + 1;
-        const unlocked = lv <= state.unlockedLevel;
-        return `<button data-lv="${lv}" class="py-1.5 rounded text-[10px] font-extrabold ${unlocked ? 'bg-emerald-600 text-white' : 'bg-slate-900 text-slate-500'}">${lv}</button>`;
-      }).join('');
-      grid.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
-        const lv = Number(b.dataset.lv);
-        if (lv <= state.unlockedLevel) {
-          document.getElementById('modalLevels').classList.add('hidden');
-          startMatch();
-        }
-      }));
-      document.getElementById('modalLevels').classList.remove('hidden');
-    });
-
-    // Mode Selector
-    document.getElementById('btnSelectMode').addEventListener('click', () => document.getElementById('modalModes').classList.remove('hidden'));
-    document.querySelectorAll('.mode-card').forEach(card => {
-      card.addEventListener('click', () => {
-        selectedMode = card.dataset.mode;
-        const labels = { br: '2KM RANKED BR', cs: '4v4 CLASH SQUAD', tdm: '4v4 TDM (40 KILLS)', room: '1v1 / 2v2 ROOM' };
-        document.getElementById('selectedModeTitle').textContent = labels[selectedMode];
-        document.getElementById('modalModes').classList.add('hidden');
-      });
-    });
-
-    // Settings & Close Modals
-    document.getElementById('btnOpenSettings').addEventListener('click', () => document.getElementById('modalSettings').classList.remove('hidden'));
-    document.getElementById('btnSettingsOpenHud').addEventListener('click', () => {
-      document.getElementById('modalSettings').classList.add('hidden');
-      if (gamePhase === 'lobby') startMatch();
-      toggleHudEditor(true);
-    });
-    document.getElementById('setSfxVol').addEventListener('input', (e) => { state.sfxVol = Number(e.target.value); saveState(); });
-    document.getElementById('setBgmVol').addEventListener('input', (e) => { state.bgmVol = Number(e.target.value); saveState(); });
-    document.getElementById('btnLobbyBgmToggle').addEventListener('click', () => { bgmPlaying = !bgmPlaying; });
-    document.getElementById('lobbyWeatherSelect').addEventListener('change', (e) => applyWeatherHDR(e.target.value));
-
-    document.querySelectorAll('.btnCloseModal').forEach(b => b.addEventListener('click', () => {
-      b.closest('.fixed').classList.add('hidden');
-    }));
-
-    /* ============================================================================
-       MATCH LIFECYCLE: START MATCH -> PLANE DROP -> COMBAT -> VICTORY -> LOBBY
-    ============================================================================ */
-    function startMatch() {
-      document.getElementById('lobbyUI').classList.add('hidden');
-      document.getElementById('hud').classList.remove('hidden');
-      lobbyStageGroup.visible = false;
-      worldGroup.visible = true;
-
-      player.hp = 200;
-      player.shield = 100;
-      player.kills = 0;
-      player.medkits = 3;
-      player.inVehicle = null;
-      player.stance = 'stand';
-
-      build2KmWorld();
-
-      if (selectedMode === 'br') {
-        gamePhase = 'plane';
-        document.getElementById('planeDropOverlay').classList.remove('hidden');
-      } else {
-        gamePhase = 'playing';
-        document.getElementById('planeDropOverlay').classList.add('hidden');
-      }
-      renderHudEmoteWheel();
-    }
-
-    function returnToLobby() {
+    function showLobby() {
       gamePhase = 'lobby';
-      toggleHudEditor(false);
-      document.getElementById('hud').classList.add('hidden');
-      document.getElementById('modalVictory').classList.add('hidden');
-      document.getElementById('lobbyUI').classList.remove('hidden');
       worldGroup.visible = false;
       lobbyStageGroup.visible = true;
-      applyWeatherHDR(document.getElementById('lobbyWeatherSelect').value);
-      refreshLobbyUI();
+      document.getElementById('lobbyUI').classList.remove('hidden');
+      document.getElementById('hud').classList.add('hidden');
+      document.getElementById('crosshairBox').classList.add('hidden');
+      document.getElementById('scopeOverlay').classList.add('hidden');
+      player.scoped = false;
+      camera.fov = 62;
+      camera.updateProjectionMatrix();
+      rebuildLobbyStage();
+      updateLobbyUI();
     }
 
-    function renderHudEmoteWheel() {
-      const popup = document.getElementById('hudEmotePopup');
-      popup.innerHTML = state.quickEmotes.map(idx => `
-        <button class="p-1.5 rounded bg-slate-900 hover:bg-amber-500/30 text-[9px] font-bold text-amber-200 truncate">${EMOTES_LIST[idx] || '💃 Dance'}</button>
-      `).join('');
-      popup.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
-        popup.classList.add('hidden');
-        player.vel.y = 4.5;
-      }));
+    function startMatch() {
+      gamePhase = selectedMode === 'br' ? 'plane' : 'playing';
+      lobbyStageGroup.visible = false;
+      worldGroup.visible = true;
+      document.getElementById('lobbyUI').classList.add('hidden');
+      document.getElementById('hud').classList.remove('hidden');
+      document.getElementById('crosshairBox').classList.remove('hidden');
+      document.getElementById('planeDropOverlay').classList.toggle('hidden', gamePhase !== 'plane');
+      build4KmWorld();
     }
 
-    document.getElementById('btnStartMatch').addEventListener('click', startMatch);
+    function triggerVictory() {
+      if (gamePhase === 'victory') return;
+      gamePhase = 'victory';
+      playVictoryFanfare();
+      state.gold += 350;
+      state.tokens += 3;
+      state.rankPoints += 25;
+      state.xp += 45;
+      if (state.xp >= 100) { state.xp -= 100; state.level++; }
+      if (state.unlockedLevel < 100) state.unlockedLevel++;
+      saveState();
+      updateLobbyUI();
+      document.getElementById('victoryTitle').textContent = selectedMode === 'br' ? 'BOOYAH!' : 'VICTORY!';
+      document.getElementById('victorySub').textContent = `Eliminations: ${player.kills} • +350 Gold, +3 Tokens & +25 Rank`;
+      document.getElementById('modalVictory').classList.remove('hidden');
+    }
+
+    // Modal Open/Close Wiring
+    document.querySelectorAll('.btnCloseModal').forEach(btn => {
+      btn.onclick = () => { btn.closest('[id^="modal"]').classList.add('hidden'); };
+    });
+
+    function renderProfilePreview(gender, outfitIdx) {
+      if (profilePreviewGroup) profileScene.remove(profilePreviewGroup);
+      profilePreviewGroup = createAnatomicalAvatar({ gender, outfitIdx });
+      profilePreviewGroup.position.set(0, 0, 0);
+      profileScene.add(profilePreviewGroup);
+    }
+
+    document.getElementById('btnOpenProfile').onclick = () => {
+      document.getElementById('profileNameInput').value = state.name;
+      document.getElementById('profileUidVal').textContent = state.uid;
+      document.getElementById('profileRankVal').textContent = getRankName(state.rankPoints);
+      document.getElementById('profileLevelVal').textContent = `LV. ${state.level}`;
+      document.getElementById('profileLikesVal').textContent = `👍 ${state.likes}`;
+      renderProfilePreview(state.gender, state.outfit);
+      document.getElementById('modalProfile').classList.remove('hidden');
+    };
+    document.getElementById('btnSaveProfileName').onclick = () => {
+      const val = document.getElementById('profileNameInput').value.trim();
+      if (val) { state.name = val; saveState(); updateLobbyUI(); }
+    };
+    document.getElementById('btnGiveProfileLike').onclick = () => {
+      state.likes++;
+      saveState();
+      document.getElementById('profileLikesVal').textContent = `👍 ${state.likes}`;
+      updateLobbyUI();
+    };
+    document.getElementById('btnCopyUid').onclick = () => {
+      if (navigator.clipboard) navigator.clipboard.writeText(state.uid).catch(() => {});
+    };
+
+    // Friends & UID Invite
+    function inviteFriendObject(friendObj) {
+      if (!invitedLobbySquad.some(m => m.uid === friendObj.uid) && invitedLobbySquad.length < 3) {
+        invitedLobbySquad.push(Object.assign({}, friendObj));
+        rebuildLobbyStage();
+        updateLobbyUI();
+        const msgBox = document.getElementById('lobbyChatMessages');
+        msgBox.innerHTML += `<div class="text-emerald-300"><b>${friendObj.name}:</b> Joined your lobby!</div>`;
+      }
+    }
+
+    function openFriendsModal() {
+      const listEl = document.getElementById('onlinePlayersList');
+      listEl.innerHTML = '';
+      ONLINE_DIRECTORY.forEach(p => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between bg-slate-900/90 border border-white/10 rounded-lg px-2.5 py-1.5';
+        row.innerHTML = `
+          <div>
+            <div class="text-xs font-extrabold text-white">${p.name} <span class="text-[9px] text-amber-300">[${p.rank}]</span></div>
+            <div class="text-[9px] font-mono text-slate-400">${p.uid} • LV.${p.level} • 👍${p.likes}</div>
+          </div>
+          <div class="flex gap-1">
+            <button class="btn-inspect-id px-2 py-1 rounded bg-sky-600 text-[9px] font-bold text-white">ID</button>
+            <button class="btn-invite-friend px-2 py-1 rounded bg-amber-500 text-[9px] font-extrabold text-slate-950">INVITE</button>
+          </div>
+        `;
+        row.querySelector('.btn-invite-friend').onclick = () => {
+          inviteFriendObject(p);
+          document.getElementById('modalFriends').classList.add('hidden');
+        };
+        row.querySelector('.btn-inspect-id').onclick = () => {
+          document.getElementById('modalFriends').classList.add('hidden');
+          document.getElementById('profileNameInput').value = p.name;
+          document.getElementById('profileUidVal').textContent = p.uid;
+          document.getElementById('profileRankVal').textContent = p.rank;
+          document.getElementById('profileLevelVal').textContent = `LV. ${p.level}`;
+          document.getElementById('profileLikesVal').textContent = `👍 ${p.likes}`;
+          renderProfilePreview(p.gender, p.outfit);
+          document.getElementById('modalProfile').classList.remove('hidden');
+        };
+        listEl.appendChild(row);
+      });
+      document.getElementById('modalFriends').classList.remove('hidden');
+    }
+
+    document.getElementById('btnNavFriends').onclick = openFriendsModal;
+    document.getElementById('btnQuickInviteOpen').onclick = openFriendsModal;
+    document.getElementById('btnInviteByUid').onclick = () => {
+      const raw = document.getElementById('inputFriendUid').value.trim().toUpperCase();
+      if (!raw) return;
+      const found = ONLINE_DIRECTORY.find(p => p.uid === raw) || {
+        uid: raw, name: 'PLAYER_' + raw.slice(-4), rank: 'HEROIC', level: 25, likes: 210, gender: 'boy', outfit: 1, pet: 'dog'
+      };
+      inviteFriendObject(found);
+      document.getElementById('inputFriendUid').value = '';
+      document.getElementById('modalFriends').classList.add('hidden');
+    };
+    document.getElementById('btnLeaveSquad').onclick = () => {
+      invitedLobbySquad = [];
+      rebuildLobbyStage();
+      updateLobbyUI();
+    };
+    document.getElementById('btnSendLobbyChat').onclick = () => {
+      const inp = document.getElementById('lobbyChatInput');
+      const txt = inp.value.trim();
+      if (!txt) return;
+      const box = document.getElementById('lobbyChatMessages');
+      box.innerHTML += `<div><b class="text-amber-300">${state.name}:</b> ${txt}</div>`;
+      box.scrollTop = box.scrollHeight;
+      inp.value = '';
+    };
+
+    // Modes Modal
+    document.getElementById('btnSelectMode').onclick = () => document.getElementById('modalModes').classList.remove('hidden');
+    document.querySelectorAll('.mode-card').forEach(card => {
+      card.onclick = () => {
+        selectedMode = card.dataset.mode;
+        const titles = {
+          br: '4KM RANKED BATTLE ROYALE',
+          cs: '4v4 CLASH SQUAD (4 ROUNDS)',
+          tdm: '4v4 TEAM DEATHMATCH (40 KILLS)',
+          room: '1v1 / 2v2 CUSTOM ROOM'
+        };
+        document.getElementById('selectedModeTitle').textContent = titles[selectedMode] || '4KM RANKED BR';
+        document.getElementById('modalModes').classList.add('hidden');
+      };
+    });
+
+    // Vault Store (30 Guns & Companion Pets)
+    let activeStoreTab = 'guns';
+    function renderStoreGrid() {
+      const grid = document.getElementById('storeItemsGrid');
+      grid.innerHTML = '';
+      if (activeStoreTab === 'guns') {
+        GUNS_DB.forEach((g, idx) => {
+          const equipped = state.equippedGun === idx;
+          const card = document.createElement('div');
+          card.className = `bg-slate-900/90 border ${equipped ? 'border-amber-400' : 'border-white/10'} rounded-xl p-2 flex flex-col justify-between`;
+          card.innerHTML = `
+            <div>
+              <div class="text-xs font-extrabold text-white">${g.name}</div>
+              <div class="text-[9px] text-slate-400">DMG ${g.dmg} • HEAD ${g.headDmg} • RNG ${g.range}m</div>
+            </div>
+            <button class="mt-2 py-1 rounded ${equipped ? 'bg-emerald-500 text-slate-950' : 'bg-amber-500/20 text-amber-300 border border-amber-400/40'} text-[10px] font-extrabold">
+              ${equipped ? 'EQUIPPED' : 'EQUIP'}
+            </button>
+          `;
+          card.querySelector('button').onclick = () => { state.equippedGun = idx; saveState(); renderStoreGrid(); };
+          grid.appendChild(card);
+        });
+      } else {
+        PETS_DB.forEach(p => {
+          const equipped = state.equippedPet === p.id;
+          const card = document.createElement('div');
+          card.className = `bg-slate-900/90 border ${equipped ? 'border-amber-400' : 'border-white/10'} rounded-xl p-2 flex flex-col justify-between`;
+          card.innerHTML = `
+            <div class="flex items-center gap-2">
+              <span class="text-2xl">${p.icon}</span>
+              <div>
+                <div class="text-xs font-extrabold text-white">${p.name}</div>
+                <div class="text-[9px] text-emerald-300">Loyal Companion</div>
+              </div>
+            </div>
+            <button class="mt-2 py-1 rounded ${equipped ? 'bg-emerald-500 text-slate-950' : 'bg-amber-500/20 text-amber-300 border border-amber-400/40'} text-[10px] font-extrabold">
+              ${equipped ? 'ACTIVE PET' : 'SUMMON PET'}
+            </button>
+          `;
+          card.querySelector('button').onclick = () => { state.equippedPet = p.id; saveState(); rebuildLobbyStage(); renderStoreGrid(); };
+          grid.appendChild(card);
+        });
+      }
+    }
+    document.getElementById('btnNavStore').onclick = () => { renderStoreGrid(); document.getElementById('modalStore').classList.remove('hidden'); };
+    document.querySelectorAll('.store-tab').forEach(tab => {
+      tab.onclick = () => {
+        activeStoreTab = tab.dataset.tab;
+        document.querySelectorAll('.store-tab').forEach(t => {
+          t.className = t === tab
+            ? 'store-tab px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 text-[10px] font-extrabold'
+            : 'store-tab px-2.5 py-1 rounded-lg bg-slate-800 text-white text-[10px] font-bold';
+        });
+        renderStoreGrid();
+      };
+    });
+
+    // Lucky Event Spin (1x: 1 Token or 100 Gold | 10x: 10 Tokens or 1000 Gold)
+    function runEventSpin(count) {
+      const tokCost = count === 10 ? 10 : 1;
+      const goldCost = count === 10 ? 1000 : 100;
+      if (state.tokens >= tokCost) {
+        state.tokens -= tokCost;
+      } else if (state.gold >= goldCost) {
+        state.gold -= goldCost;
+      } else {
+        document.getElementById('eventSpinResult').textContent = 'Need 1 Token / 100 Gold (1x) or 10 Tokens / 1000 Gold (10x)!';
+        return;
+      }
+      const prizes = ['Ignis X-Suit 🔥', 'Poseidon X-Suit 🌊', 'AK-47 Dragon Skin 🐉', 'MP40 Cobra Skin 🐍', '250 Gold 🪙', '2 Ranked Tokens 🎟️'];
+      const won = prizes[Math.floor(Math.random() * prizes.length)];
+      if (won.includes('Ignis')) state.outfit = 2;
+      if (won.includes('Poseidon')) state.outfit = 3;
+      if (won.includes('250 Gold')) state.gold += 250;
+      if (won.includes('2 Ranked Tokens')) state.tokens += 2;
+      saveState();
+      updateLobbyUI();
+      rebuildLobbyStage();
+      document.getElementById('eventSpinResult').textContent = `${count}x Spin Won: ${won}!`;
+    }
+    document.getElementById('btnNavEvent').onclick = () => document.getElementById('modalEvent').classList.remove('hidden');
+    document.getElementById('btnSpin1').onclick = () => runEventSpin(1);
+    document.getElementById('btnSpin10').onclick = () => runEventSpin(10);
+
+    // Character & Emotes Customizer
+    function renderAvatarModal() {
+      document.getElementById('btnGenderBoy').className = state.gender === 'boy'
+        ? 'flex-1 py-1.5 rounded-lg bg-sky-500 text-slate-950 font-extrabold text-xs'
+        : 'flex-1 py-1.5 rounded-lg bg-slate-800 text-white font-extrabold text-xs';
+      document.getElementById('btnGenderGirl').className = state.gender === 'girl'
+        ? 'flex-1 py-1.5 rounded-lg bg-pink-500 text-slate-950 font-extrabold text-xs'
+        : 'flex-1 py-1.5 rounded-lg bg-slate-800 text-white font-extrabold text-xs';
+
+      const oGrid = document.getElementById('outfitSelectorGrid');
+      oGrid.innerHTML = '';
+      OUTFITS.forEach((o, idx) => {
+        const b = document.createElement('button');
+        b.className = `px-2 py-1.5 rounded-lg text-[10px] font-extrabold border ${state.outfit === idx ? 'bg-amber-500 text-slate-950 border-white' : 'bg-slate-900 text-white border-white/10'}`;
+        b.textContent = o.name;
+        b.onclick = () => { state.outfit = idx; saveState(); rebuildLobbyStage(); renderAvatarModal(); };
+        oGrid.appendChild(b);
+      });
+
+      const eGrid = document.getElementById('emoteSelectorGrid');
+      eGrid.innerHTML = '';
+      EMOTES_LIST.forEach((em, idx) => {
+        const active = state.quickEmotes.includes(idx);
+        const b = document.createElement('button');
+        b.className = `px-1.5 py-1 rounded text-[9px] font-bold truncate border ${active ? 'bg-emerald-500/30 border-emerald-400 text-emerald-200' : 'bg-slate-900 border-white/10 text-slate-300'}`;
+        b.textContent = em;
+        b.onclick = () => {
+          state.quickEmotes = [idx, ...state.quickEmotes.filter(x => x !== idx)].slice(0, 6);
+          saveState();
+          renderAvatarModal();
+        };
+        eGrid.appendChild(b);
+      });
+    }
+    document.getElementById('btnNavAvatar').onclick = () => { renderAvatarModal(); document.getElementById('modalAvatar').classList.remove('hidden'); };
+    document.getElementById('btnGenderBoy').onclick = () => { state.gender = 'boy'; saveState(); rebuildLobbyStage(); renderAvatarModal(); };
+    document.getElementById('btnGenderGirl').onclick = () => { state.gender = 'girl'; saveState(); rebuildLobbyStage(); renderAvatarModal(); };
+
+    // 100 Levels Grid
+    document.getElementById('btnNavLevels').onclick = () => {
+      const g = document.getElementById('levelsGrid');
+      g.innerHTML = '';
+      for (let lv = 1; lv <= 100; lv++) {
+        const unlocked = lv <= state.unlockedLevel;
+        const b = document.createElement('button');
+        b.className = `py-1.5 rounded text-[10px] font-extrabold ${unlocked ? 'bg-emerald-500/25 border border-emerald-400 text-emerald-200' : 'bg-slate-900/70 border border-white/5 text-slate-600'}`;
+        b.textContent = lv;
+        b.onclick = () => {
+          if (!unlocked) return;
+          document.getElementById('modalLevels').classList.add('hidden');
+          startMatch();
+        };
+        g.appendChild(b);
+      }
+      document.getElementById('modalLevels').classList.remove('hidden');
+    };
+
+    // Settings, Voice Mic, BGM & Start/Exit Buttons
+    document.getElementById('btnOpenSettings').onclick = () => document.getElementById('modalSettings').classList.remove('hidden');
+    document.getElementById('setSfxVol').oninput = (e) => { state.sfxVol = parseFloat(e.target.value); saveState(); };
+    document.getElementById('setBgmVol').oninput = (e) => { state.bgmVol = parseFloat(e.target.value); saveState(); };
+    document.getElementById('btnLobbyBgmToggle').onclick = () => {
+      bgmPlaying = !bgmPlaying;
+      document.getElementById('btnLobbyBgmToggle').classList.toggle('border-amber-400', bgmPlaying);
+    };
+
+    let voiceOn = false;
+    function toggleVoiceMic() {
+      voiceOn = !voiceOn;
+      if (voiceOn && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        navigator.mediaDevices.getUserMedia({ audio: true }).catch(() => {});
+      }
+      document.getElementById('lobbyMicLabel').textContent = voiceOn ? 'VOICE: LIVE' : 'VOICE: OFF';
+      document.getElementById('btnLobbyVoiceMic').classList.toggle('border-emerald-400', voiceOn);
+      document.getElementById('btnHudMic').classList.toggle('border-emerald-400', voiceOn);
+    }
+    document.getElementById('btnLobbyVoiceMic').onclick = toggleVoiceMic;
+    document.getElementById('btnHudMic').onclick = toggleVoiceMic;
+
+    document.getElementById('lobbyWeatherSelect').onchange = (e) => applyWeatherHDR(e.target.value);
+    document.getElementById('btnStartMatch').onclick = startMatch;
+    document.getElementById('btnExitLobby').onclick = showLobby;
+    document.getElementById('btnVictoryReturn').onclick = () => {
+      document.getElementById('modalVictory').classList.add('hidden');
+      showLobby();
+    };
+
     document.querySelectorAll('.btn-drop-pin').forEach(btn => {
-      btn.addEventListener('click', () => {
+      btn.onclick = () => {
         const [dx, dz] = btn.dataset.drop.split(',').map(Number);
         player.dropTarget.set(dx, 0, dz);
-        document.getElementById('dropLocationLabel').textContent = `Target Drop: ${btn.textContent.replace(/^[^\w]+/, '')} (${dx}m, ${dz}m)`;
-      });
+        document.getElementById('dropLocationLabel').textContent = `Target Drop: (${dx}m, ${dz}m)`;
+      };
     });
-    document.getElementById('btnEjectParachute').addEventListener('click', () => {
+    document.getElementById('btnEjectParachute').onclick = () => {
       gamePhase = 'playing';
-      player.pos.set(player.dropTarget.x, 75, player.dropTarget.z);
-      player.vel.y = -1.5;
-      player.grounded = false;
+      document.getElementById('planeDropOverlay').classList.add('hidden');
       if (player.planeMesh) player.planeMesh.visible = false;
       if (player.chuteMesh) player.chuteMesh.visible = true;
-      document.getElementById('planeDropOverlay').classList.add('hidden');
-    });
-    document.getElementById('btnExitLobby').addEventListener('click', returnToLobby);
-    document.getElementById('btnVictoryReturn').addEventListener('click', returnToLobby);
-    document.getElementById('btnToggleHudEdit').addEventListener('click', () => toggleHudEditor());
-    document.getElementById('btnCycleWeapon').addEventListener('click', () => {
+    };
+    document.getElementById('btnCycleWeapon').onclick = () => {
       state.equippedGun = (state.equippedGun + 1) % GUNS_DB.length;
-      document.getElementById('hudWeaponName').textContent = GUNS_DB[state.equippedGun].name.toUpperCase();
-    });
+      saveState();
+      updateHudCounters();
+    };
+    document.getElementById('btnForceLandscape').onclick = () => {
+      try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); } catch (e) {}
+      document.getElementById('rotateOverlay').style.display = 'none';
+    };
 
     /* ============================================================================
-       MAIN 60FPS HDR ANIMATION & SIMULATION LOOP
+       MAIN ANIMATION & PHYSICS LOOP
     ============================================================================ */
-    const clock = new THREE.Clock();
+    let lastFrameTime = performance.now();
 
     function animate() {
       requestAnimationFrame(animate);
-      const dt = Math.min(clock.getDelta(), 0.05);
-      const elapsed = clock.getElapsedTime();
+      const now = performance.now();
+      const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+      lastFrameTime = now;
 
       if (gamePhase === 'lobby') {
-        // Cinematic Lobby Camera Orbiting Pedestal
-        camera.position.set(Math.sin(elapsed * 0.25) * 0.7, 1.55, 4.3);
-        camera.lookAt(0, 1.05, 0);
-
         if (lobbyHeroMesh) {
-          lobbyHeroMesh.position.y = Math.sin(elapsed * 2.2) * 0.025;
+          lobbyHeroMesh.rotation.y = Math.sin(now * 0.0012) * 0.35;
         }
         if (lobbyPetMesh) {
-          lobbyPetMesh.position.y = Math.abs(Math.sin(elapsed * 4.5)) * 0.09;
+          lobbyPetMesh.position.y = Math.abs(Math.sin(now * 0.004)) * 0.08;
         }
-        if (profilePreviewGroup && !document.getElementById('modalProfile').classList.contains('hidden')) {
-          profilePreviewGroup.rotation.y += dt * 0.9;
-          profileRenderer.render(profileScene, profileCam);
+        camera.position.set(0.35, 1.55, 3.85);
+        camera.lookAt(0.1, 1.05, 0);
+      } else if (gamePhase === 'plane') {
+        player.pos.z -= 36 * dt;
+        player.pos.x += (player.dropTarget.x - player.pos.x) * 0.8 * dt;
+        if (player.mesh) player.mesh.position.copy(player.pos);
+        if (player.planeMesh) player.planeMesh.position.copy(player.pos).add(new THREE.Vector3(0, 1.2, 0));
+        camera.position.set(player.pos.x, player.pos.y + 7, player.pos.z + 18);
+        camera.lookAt(player.pos.x, player.pos.y, player.pos.z - 10);
+      } else if (gamePhase === 'playing') {
+        if (isFiringHold) fireWeapon();
+
+        // Medkit Healing Progress (+50% Max HP = 100 HP)
+        const medCircle = document.getElementById('medkitProgressCircle');
+        if (player.healingTimer > 0) {
+          player.healingTimer -= dt;
+          const pct = Math.max(0, Math.min(1, 1 - player.healingTimer / 1.6));
+          if (medCircle) medCircle.style.strokeDashoffset = String(125.6 * (1 - pct));
+          if (player.healingTimer <= 0) {
+            player.hp = Math.min(player.maxHp, player.hp + 100);
+            player.medkits = Math.max(0, player.medkits - 1);
+            if (medCircle) medCircle.style.strokeDashoffset = '125.6';
+            updateHudCounters();
+          }
         }
-      } else {
-        // Combine Touch Joystick + Keyboard Input
-        let mx = input.moveX;
-        let mz = input.moveZ;
-        if (keysDown['KeyW'] || keysDown['ArrowUp']) mz -= 1;
-        if (keysDown['KeyS'] || keysDown['ArrowDown']) mz += 1;
-        if (keysDown['KeyA'] || keysDown['ArrowLeft']) mx -= 1;
-        if (keysDown['KeyD'] || keysDown['ArrowRight']) mx += 1;
 
-        if (gamePhase === 'plane') {
-          player.pos.z -= 26 * dt;
-          if (player.planeMesh) {
-            player.planeMesh.position.set(player.pos.x, player.pos.y + 3.5, player.pos.z);
+        // Movement Input
+        let mx = joyVec.x;
+        let mz = joyVec.y;
+        if (keysPressed['KeyA'] || keysPressed['ArrowLeft']) mx -= 1;
+        if (keysPressed['KeyD'] || keysPressed['ArrowRight']) mx += 1;
+        if (keysPressed['KeyW'] || keysPressed['ArrowUp']) mz -= 1;
+        if (keysPressed['KeyS'] || keysPressed['ArrowDown']) mz += 1;
+        if (keysPressed['KeyQ']) player.yaw += 1.8 * dt;
+        if (keysPressed['KeyE']) player.yaw -= 1.8 * dt;
+
+        const moveLen = Math.hypot(mx, mz);
+        if (moveLen > 0.05) {
+          const nx = mx / Math.max(1, moveLen);
+          const nz = mz / Math.max(1, moveLen);
+          const baseSpeed = player.stance === 'prone' ? 3.2 : player.stance === 'crouch' ? 5.2 : player.sprinting ? 12.5 : 8.2;
+          const worldDx = (-Math.cos(player.yaw) * nx + Math.sin(player.yaw) * nz) * baseSpeed * dt;
+          const worldDz = (Math.sin(player.yaw) * nx + Math.cos(player.yaw) * nz) * baseSpeed * dt;
+
+          const nextX = player.pos.x + worldDx;
+          const nextZ = player.pos.z + worldDz;
+          const hitX = checkSolidCollision(nextX, player.pos.z);
+          if (!hitX || player.pos.y >= hitX.topY - 0.35) player.pos.x = nextX;
+          const hitZ = checkSolidCollision(player.pos.x, nextZ);
+          if (!hitZ || player.pos.y >= hitZ.topY - 0.35) player.pos.z = nextZ;
+
+          const strafeTilt = Math.atan2(nx, Math.max(0.35, -nz)) * 0.45;
+          player.charYaw = player.yaw - strafeTilt;
+
+          player.stepTimer -= dt * (player.sprinting ? 1.5 : 1.0);
+          if (player.stepTimer <= 0 && player.grounded) {
+            player.stepTimer = 0.36;
+            playFootstepSound(player.sprinting);
           }
-          if (player.pos.z <= -360) {
-            gamePhase = 'playing';
-            player.pos.set(player.dropTarget.x, 75, player.dropTarget.z);
-            if (player.planeMesh) player.planeMesh.visible = false;
-            if (player.chuteMesh) player.chuteMesh.visible = true;
-            document.getElementById('planeDropOverlay').classList.add('hidden');
-          }
-        } else {
-          // Movement & Gravity
-          const baseSpeed = player.inVehicle ? 22 : player.stance === 'prone' ? 2.4 : player.stance === 'crouch' ? 3.8 : player.sprinting ? 9.5 : 6.0;
-          const forward = new THREE.Vector3(-Math.sin(player.yaw), 0, -Math.cos(player.yaw));
-          const right = new THREE.Vector3(Math.cos(player.yaw), 0, -Math.sin(player.yaw));
-          const moveVec = new THREE.Vector3().addScaledVector(forward, -mz).addScaledVector(right, mx);
 
-          if (moveVec.lengthSq() > 0.01) {
-            moveVec.normalize();
-            const nextX = player.pos.x + moveVec.x * baseSpeed * dt;
-            const nextZ = player.pos.z + moveVec.z * baseSpeed * dt;
-            if (!checkSolidCollision(nextX, player.pos.z)) player.pos.x = nextX;
-            if (!checkSolidCollision(player.pos.x, nextZ)) player.pos.z = nextZ;
-
-            // Footstep Audio & Limb Animation
-            player.stepTimer += dt * (player.sprinting ? 12 : 8);
-            if (Math.sin(player.stepTimer) > 0.96 && !player.inVehicle) {
-              playFootstepSound(player.sprinting);
-            }
-            const swing = Math.sin(player.stepTimer) * 0.65;
+          if (player.mesh && player.mesh.userData) {
+            const swing = Math.sin(now * 0.015) * 0.65;
             player.mesh.userData.leftLeg.rotation.x = swing;
             player.mesh.userData.rightLeg.rotation.x = -swing;
+            player.mesh.userData.leftArm.rotation.x = -swing * 0.6;
+          }
+        } else if (player.mesh && player.mesh.userData) {
+          player.mesh.userData.leftLeg.rotation.x = 0;
+          player.mesh.userData.rightLeg.rotation.x = 0;
+          player.mesh.userData.leftArm.rotation.x = 0;
+        }
+
+        if (player.aimSnapTimer > 0 || player.scoped) {
+          player.aimSnapTimer = Math.max(0, player.aimSnapTimer - dt);
+          player.charYaw = player.yaw;
+        }
+
+        // Gravity & Rooftop/Stair Support
+        const gravity = player.pos.y > 4 && player.vel.y < 0 ? -9.5 : -22.0;
+        player.vel.y += gravity * dt;
+        player.pos.y += player.vel.y * dt;
+
+        let floorY = 0;
+        for (let i = 0; i < colliders.length; i++) {
+          const c = colliders[i];
+          if (player.pos.x > c.minX && player.pos.x < c.maxX && player.pos.z > c.minZ && player.pos.z < c.maxZ) {
+            if (player.pos.y >= c.topY - 0.6 && c.topY > floorY) {
+              floorY = c.topY;
+            }
+          }
+        }
+        if (player.pos.y <= floorY) {
+          player.pos.y = floorY;
+          player.vel.y = 0;
+          player.grounded = true;
+          if (player.chuteMesh) player.chuteMesh.visible = false;
+        }
+
+        // Update Player Mesh & Stance
+        if (player.mesh) {
+          player.mesh.position.copy(player.pos);
+          player.mesh.rotation.y = player.charYaw;
+          player.mesh.rotation.x = player.stance === 'prone' ? -Math.PI * 0.42 : 0;
+          player.mesh.scale.y = player.stance === 'crouch' ? 0.72 : 1.0;
+        }
+
+        // Companion Pet Follows Hero
+        if (player.petMesh) {
+          const petTargetX = player.pos.x + Math.cos(player.charYaw) * 1.1;
+          const petTargetZ = player.pos.z - Math.sin(player.charYaw) * 1.1;
+          player.petMesh.position.x += (petTargetX - player.petMesh.position.x) * 6 * dt;
+          player.petMesh.position.z += (petTargetZ - player.petMesh.position.z) * 6 * dt;
+          player.petMesh.position.y = player.pos.y + Math.abs(Math.sin(now * 0.008)) * 0.12;
+          player.petMesh.rotation.y = player.charYaw;
+        }
+
+        // Live 3D Bullet Impact Circle Preview & Crosshair Lock
+        let lockedEnemy = null;
+        if (player.impactDot) {
+          const gun = GUNS_DB[state.equippedGun % GUNS_DB.length];
+          const aimOrig = new THREE.Vector3(
+            player.pos.x,
+            player.pos.y + (player.stance === 'prone' ? 0.55 : player.stance === 'crouch' ? 1.05 : 1.52),
+            player.pos.z
+          );
+          const aimDir = new THREE.Vector3(
+            -Math.sin(player.yaw) * Math.cos(player.pitch),
+            Math.sin(player.pitch),
+            -Math.cos(player.yaw) * Math.cos(player.pitch)
+          ).normalize();
+
+          let hitPoint = aimOrig.clone().addScaledVector(aimDir, Math.min(gun.range, 65));
+          const maxSteps = Math.floor(Math.min(gun.range, 95));
+          for (let s = 2; s <= maxSteps; s++) {
+            const testPt = aimOrig.clone().addScaledVector(aimDir, s);
+            const wallHit = checkSolidCollision(testPt.x, testPt.z, 0.25);
+            if ((wallHit && testPt.y <= wallHit.topY) || testPt.y <= 0.05) {
+              hitPoint.copy(testPt);
+              hitPoint.y = Math.max(0.06, hitPoint.y);
+              break;
+            }
+            const enemyHit = enemies.find(e => e.hp > 0 && Math.hypot(testPt.x - e.mesh.position.x, testPt.z - e.mesh.position.z) < 1.15 && testPt.y >= 0 && testPt.y <= 2.3);
+            if (enemyHit) {
+              hitPoint.copy(testPt);
+              lockedEnemy = enemyHit;
+              break;
+            }
+          }
+          player.impactDot.position.copy(hitPoint);
+          player.impactDot.lookAt(camera.position);
+          player.impactDot.material.color.setHex(lockedEnemy ? 0xef4444 : 0xfbbf24);
+        }
+
+        const cRing = document.getElementById('crosshairRing');
+        const tCard = document.getElementById('hudTargetLockCard');
+        if (cRing) cRing.classList.toggle('ff-locked', Boolean(lockedEnemy));
+        if (tCard) {
+          if (lockedEnemy) {
+            tCard.classList.remove('hidden');
+            document.getElementById('hudTargetName').textContent = lockedEnemy.name;
+            document.getElementById('hudTargetDist').textContent = Math.round(lockedEnemy.mesh.position.distanceTo(player.pos)) + 'm';
+            document.getElementById('hudTargetHp').textContent = Math.max(0, Math.round(lockedEnemy.hp));
           } else {
-            player.mesh.userData.leftLeg.rotation.x = 0;
-            player.mesh.userData.rightLeg.rotation.x = 0;
-          }
-
-          // Parachute Glide & Jump Gravity
-          const isParachuting = player.chuteMesh && player.chuteMesh.visible && player.pos.y > 0.5;
-          player.vel.y -= (isParachuting ? 3.2 : 18) * dt;
-          if (isParachuting && player.vel.y < -6.5) player.vel.y = -6.5;
-          player.pos.y += player.vel.y * dt;
-          if (player.pos.y <= 0) {
-            player.pos.y = 0;
-            player.vel.y = 0;
-            player.grounded = true;
-            if (player.chuteMesh) player.chuteMesh.visible = false;
-          }
-
-          // Stance Visual Pose
-          player.mesh.rotation.x = player.stance === 'prone' ? Math.PI * 0.46 : 0;
-          player.mesh.position.set(player.pos.x, player.stance === 'crouch' ? player.pos.y - 0.35 : player.pos.y, player.pos.z);
-          player.mesh.rotation.y = player.yaw + Math.PI;
-
-          if (player.inVehicle) {
-            player.inVehicle.mesh.position.copy(player.pos);
-            player.inVehicle.mesh.rotation.y = player.yaw + Math.PI;
-          }
-
-          // Pet Follower
-          if (player.petMesh) {
-            const targetPet = player.pos.clone().add(new THREE.Vector3(0.95, 0, 0.85));
-            player.petMesh.position.lerp(targetPet, 6 * dt);
-            player.petMesh.lookAt(player.pos.x, 0.2, player.pos.z);
-          }
-
-          // Radial Medkit Healing (+50% HP)
-          if (player.healingTimer > 0) {
-            player.healingTimer -= dt;
-            const prog = Math.max(0, player.healingTimer / 2.2);
-            document.getElementById('medkitProgressCircle').style.strokeDashoffset = (125.6 * prog).toFixed(1);
-            if (player.healingTimer <= 0) {
-              player.medkits--;
-              player.hp = Math.min(player.maxHp, player.hp + player.maxHp * 0.5);
-              document.getElementById('hudMedkitCount').textContent = player.medkits;
-              document.getElementById('medkitProgressCircle').style.strokeDashoffset = '125.6';
-            }
-          }
-
-          // Pickup Nearby Ground Loot
-          for (let i = lootItems.length - 1; i >= 0; i--) {
-            const it = lootItems[i];
-            it.mesh.rotation.y += dt * 2;
-            if (player.pos.distanceTo(it.mesh.position) < 2.1) {
-              if (it.type === 'medkit') {
-                player.medkits++;
-                document.getElementById('hudMedkitCount').textContent = player.medkits;
-              } else {
-                state.equippedGun = it.gunIdx;
-                document.getElementById('hudWeaponName').textContent = GUNS_DB[state.equippedGun].name.toUpperCase();
-              }
-              worldGroup.remove(it.mesh);
-              lootItems.splice(i, 1);
-            }
-          }
-
-          // Independent Ally Combat AI
-          allies.forEach(ally => {
-            const nearest = enemies.find(e => e.hp > 0);
-            if (nearest) {
-              const dir = new THREE.Vector3().subVectors(nearest.mesh.position, ally.mesh.position);
-              const d = dir.length();
-              dir.normalize();
-              ally.mesh.lookAt(nearest.mesh.position.x, 0, nearest.mesh.position.z);
-              if (d > 14) ally.mesh.position.addScaledVector(dir, 5.2 * dt);
-              ally.shootCd -= dt;
-              if (ally.shootCd <= 0 && d < 55) {
-                ally.shootCd = 0.9;
-                nearest.hp -= 35;
-                if (nearest.hp <= 0) eliminateEnemy(nearest, true);
-              }
-            }
-          });
-
-          // Enemy AI Movement, Wall/Gloo Avoidance & Combat
-          let closestEnemy = null;
-          let closestDist = 999;
-          enemies.forEach(en => {
-            if (en.hp <= 0) return;
-            const toPlayer = new THREE.Vector3().subVectors(player.pos, en.mesh.position);
-            const dist = toPlayer.length();
-            if (dist < closestDist) { closestDist = dist; closestEnemy = en; }
-
-            if (!en.knocked && dist < 130) {
-              toPlayer.normalize();
-              en.mesh.lookAt(player.pos.x, 0, player.pos.z);
-              if (dist > 12) {
-                const nx = en.mesh.position.x + toPlayer.x * 4.4 * dt;
-                const nz = en.mesh.position.z + toPlayer.z * 4.4 * dt;
-                // Cannot walk through walls or Gloo Walls!
-                if (!checkSolidCollision(nx, nz, 0.6)) {
-                  en.mesh.position.set(nx, 0, nz);
-                }
-              }
-              en.shootCd -= dt;
-              if (en.shootCd <= 0 && dist < 48) {
-                en.shootCd = 1.4;
-                // Ray-check along line of fire so Gloo Walls & buildings block 100% of enemy bullets!
-                let blockedByCover = false;
-                const steps = Math.floor(dist / 1.5);
-                for (let s = 1; s < steps; s++) {
-                  const rx = en.mesh.position.x + toPlayer.x * (s * 1.5);
-                  const rz = en.mesh.position.z + toPlayer.z * (s * 1.5);
-                  if (checkSolidCollision(rx, rz, 0.35)) {
-                    blockedByCover = true;
-                    break;
-                  }
-                }
-                if (!blockedByCover) {
-                  player.hp = Math.max(0, player.hp - 12);
-                }
-              }
-            }
-          });
-
-          // Close Target Red Crosshair Lock
-          const ring = document.getElementById('crosshairRing');
-          const lockCard = document.getElementById('hudTargetLockCard');
-          if (closestEnemy && closestDist < 38) {
-            ring.style.borderColor = '#ef4444';
-            ring.style.transform = 'scale(1.18)';
-            lockCard.classList.remove('hidden');
-            document.getElementById('hudTargetName').textContent = closestEnemy.name;
-            document.getElementById('hudTargetDist').textContent = Math.round(closestDist) + 'm';
-            document.getElementById('hudTargetHp').textContent = Math.max(0, Math.round(closestEnemy.hp));
-          } else {
-            ring.style.borderColor = 'rgba(255,255,255,0.75)';
-            ring.style.transform = 'scale(1)';
-            lockCard.classList.add('hidden');
-          }
-
-          updateSafeZone(dt);
-
-          // Check Victory / Booyah or Elimination
-          const aliveCount = enemies.filter(e => e.hp > 0).length;
-          document.getElementById('hudHpText').textContent = Math.round(player.hp);
-          document.getElementById('hudHpBar').style.width = `${(player.hp / player.maxHp) * 100}%`;
-          document.getElementById('hudKills').textContent = player.kills;
-          document.getElementById('hudTargetKills').textContent = player.targetKills;
-          document.getElementById('hudAlive').textContent = aliveCount + 1;
-
-          if (aliveCount === 0 || player.kills >= player.targetKills) {
-            gamePhase = 'victory';
-            state.gold += 350;
-            state.tokens += 2;
-            state.rankPoints += 35;
-            state.unlockedLevel = Math.min(100, state.unlockedLevel + 1);
-            saveState();
-            playVictoryFanfare();
-            document.getElementById('victoryTitle').textContent = selectedMode === 'br' ? 'BOOYAH!' : 'VICTORY!';
-            document.getElementById('modalVictory').classList.remove('hidden');
-          } else if (player.hp <= 0) {
-            returnToLobby();
+            tCard.classList.add('hidden');
           }
         }
 
-        // Over-the-Shoulder Third-Person Camera (with 4X Scope Zoom)
-        const camDist = player.scoped ? 1.35 : 5.4;
-        const camHeight = player.stance === 'prone' ? 1.0 : player.stance === 'crouch' ? 1.5 : 2.15;
-        camera.position.set(
-          player.pos.x + Math.sin(player.yaw) * camDist,
-          player.pos.y + camHeight + Math.sin(player.pitch) * 2.2,
-          player.pos.z + Math.cos(player.yaw) * camDist
-        );
-        camera.lookAt(
-          player.pos.x - Math.sin(player.yaw) * 14,
-          player.pos.y + 1.55 + Math.sin(player.pitch) * 11,
-          player.pos.z - Math.cos(player.yaw) * 14
-        );
+        // Independent Squadmates Hunt Enemies
+        allies.forEach(al => {
+          if (!enemies.length) return;
+          const target = enemies[0];
+          const toX = target.mesh.position.x - al.mesh.position.x;
+          const toZ = target.mesh.position.z - al.mesh.position.z;
+          const d = Math.hypot(toX, toZ);
+          if (d > 8) {
+            al.mesh.position.x += (toX / d) * 6.2 * dt;
+            al.mesh.position.z += (toZ / d) * 6.2 * dt;
+            al.mesh.rotation.y = Math.atan2(toX, toZ);
+          }
+          al.shootCd -= dt;
+          if (d < 35 && al.shootCd <= 0) {
+            al.shootCd = 1.1;
+            target.hp -= 28;
+            if (target.hp <= 0) eliminateEnemy(target, false);
+          }
+        });
+
+        // Enemy AI Movement & Line-of-Sight Fire
+        enemies.forEach(en => {
+          if (en.hp <= 0) return;
+          const dx = player.pos.x - en.mesh.position.x;
+          const dz = player.pos.z - en.mesh.position.z;
+          const dist = Math.hypot(dx, dz);
+          if (dist > 12 && dist < 85) {
+            const nx = en.mesh.position.x + (dx / dist) * 4.5 * dt;
+            const nz = en.mesh.position.z + (dz / dist) * 4.5 * dt;
+            if (!checkSolidCollision(nx, nz)) {
+              en.mesh.position.x = nx;
+              en.mesh.position.z = nz;
+            }
+            en.mesh.rotation.y = Math.atan2(dx, dz);
+          }
+          en.shootCd -= dt;
+          if (dist < 42 && en.shootCd <= 0) {
+            en.shootCd = 1.6;
+            // Check if a Gloo Wall or building blocks line-of-sight
+            const midX = (en.mesh.position.x + player.pos.x) * 0.5;
+            const midZ = (en.mesh.position.z + player.pos.z) * 0.5;
+            const blocked = checkSolidCollision(midX, midZ, 0.35);
+            if (!blocked) {
+              const dmg = player.shield > 0 ? 4 : 8;
+              if (player.shield > 0) player.shield = Math.max(0, player.shield - 4);
+              else player.hp -= dmg;
+              updateHudCounters();
+            }
+          }
+        });
+
+        // Loot Pickup
+        for (let i = lootItems.length - 1; i >= 0; i--) {
+          const item = lootItems[i];
+          if (item.mesh.position.distanceTo(player.pos) < 2.2) {
+            if (item.type === 'medkit') player.medkits++;
+            else if (typeof item.gunIdx === 'number') state.equippedGun = item.gunIdx;
+            worldGroup.remove(item.mesh);
+            lootItems.splice(i, 1);
+            updateHudCounters();
+          }
+        }
+
+        // Tracer Cleanup & Safe Zone
+        for (let i = bullets.length - 1; i >= 0; i--) {
+          bullets[i].ttl -= dt;
+          if (bullets[i].ttl <= 0) {
+            worldGroup.remove(bullets[i].mesh);
+            bullets.splice(i, 1);
+          }
+        }
+        updateSafeZone(dt);
+
+        // 360° Third-Person Camera Orbit
+        const camDist = player.scoped ? 1.8 : 5.2;
+        const camHeight = player.stance === 'prone' ? 1.3 : player.stance === 'crouch' ? 1.8 : 2.35;
+        const cx = player.pos.x + Math.sin(player.yaw) * camDist;
+        const cz = player.pos.z + Math.cos(player.yaw) * camDist;
+        const cy = player.pos.y + camHeight - Math.sin(player.pitch) * camDist * 0.55;
+        camera.position.set(cx, Math.max(0.8, cy), cz);
+        camera.lookAt(player.pos.x, player.pos.y + 1.35, player.pos.z);
+
+        if (player.hp <= 0) {
+          showLobby();
+        }
       }
 
       renderer.render(scene, camera);
+
+      // Render Profile 3D Avatar Preview when open
+      if (!document.getElementById('modalProfile').classList.contains('hidden')) {
+        const w = profileCanvas.clientWidth || 160;
+        const h = profileCanvas.clientHeight || 200;
+        if (profileCanvas.width !== w || profileCanvas.height !== h) {
+          profileRenderer.setSize(w, h, false);
+          profileCam.aspect = w / h;
+          profileCam.updateProjectionMatrix();
+        }
+        if (profilePreviewGroup) profilePreviewGroup.rotation.y = now * 0.0015;
+        profileRenderer.render(profileScene, profileCam);
+      }
     }
 
-    // Resize Handler for Auto-Fit Responsive Scaling
     window.addEventListener('resize', () => {
-      renderer.setSize(window.innerWidth, window.innerHeight);
       camera.aspect = window.innerWidth / window.innerHeight;
       camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
     });
 
-    // Lock Landscape Helper
-    document.getElementById('btnForceLandscape').addEventListener('click', async () => {
-      try {
-        await document.documentElement.requestFullscreen();
-        await screen.orientation.lock('landscape');
-      } catch (e) {}
-    });
+    /* ============================================================================
+       BOOT SEQUENCE
+    ============================================================================ */
+    function bootGame() {
+      applySavedHudLayout();
+      applyWeatherHDR('daylight');
+      rebuildLobbyStage();
+      updateLobbyUI();
+      startLobbyBgm();
 
-    // Startup Loading Progress Sequence
-    window.onload = () => {
-      let prog = 0;
+      let pct = 0;
+      const bar = document.getElementById('loadBar');
+      const status = document.getElementById('loadStatus');
       const timer = setInterval(() => {
-        prog += 18;
-        document.getElementById('loadBar').style.width = Math.min(100, prog) + '%';
-        document.getElementById('loadStatus').textContent = `Loading HDR Shaders & 2KM Map... ${Math.min(100, prog)}%`;
-        if (prog >= 100) {
+        pct += 20;
+        bar.style.width = pct + '%';
+        status.textContent = `Loading 4KM HDR Arena, 30 Guns & Companion Pets... ${pct}%`;
+        if (pct >= 100) {
           clearInterval(timer);
           document.getElementById('loadingScreen').classList.add('hidden');
-          document.getElementById('lobbyUI').classList.remove('hidden');
-          worldGroup.visible = false;
-          applyWeatherHDR('daylight');
-          refreshLobbyUI();
-          startLobbyBgm();
+          showLobby();
         }
-      }, 140);
+      }, 90);
+
       animate();
-    };
+    }
+
+    bootGame();
   </script>
 </body>
 </html>
