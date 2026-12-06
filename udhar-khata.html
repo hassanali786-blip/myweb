@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Udhar Khata</title>
+<style>
+:root{--bg:#eef3f6;--card:#fff;--tx:#17212b;--mu:#5d6b78;--ac:#0f5e63;--ac2:#e3f1f1;--rd:#b4321f;--bd:#c9d6e2;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10171c;--card:#18222a;--tx:#e6edf2;--mu:#93a3b0;--ac:#5cc4c9;--ac2:#173236;--rd:#ff9a86;--bd:#2c3a45;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10171c;--card:#18222a;--tx:#e6edf2;--mu:#93a3b0;--ac:#5cc4c9;--ac2:#173236;--rd:#ff9a86;--bd:#2c3a45;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--tx);font:16px/1.5 "Segoe UI",Roboto,Arial,sans-serif;padding:12px;max-width:640px;margin:0 auto}
+h1{font-size:22px;margin:4px 0 12px}
+h2{font-size:16px;margin:0 0 8px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:12px;margin-bottom:12px}
+.sum{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.sum div{background:var(--ac2);border-radius:8px;padding:8px}
+.sum small{display:block;color:var(--mu);font-size:12px}
+.sum b{font-size:16px}
+.due b{color:var(--rd)}
+.row{display:flex;gap:8px;margin-bottom:8px}
+input{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:10px;min-width:0}
+input:focus,button:focus-visible,summary:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+.g1{flex:1}.g2{flex:2}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--ac);background:var(--ac);color:var(--card);padding:10px 14px}
+button.o{background:transparent;color:var(--ac)}
+button.x{background:transparent;border-color:var(--bd);color:var(--rd);padding:4px 10px}
+button.x.on{background:var(--rd);color:var(--card);border-color:var(--rd)}
+.tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.tabs button{padding:6px 12px}
+.tabs button.o{border-color:var(--bd);color:var(--tx)}
+.day{display:flex;justify-content:space-between;font-weight:600;background:var(--ac2);padding:6px 8px;border-radius:6px;margin-top:10px}
+.it{display:flex;align-items:center;gap:8px;padding:8px 4px;border-bottom:1px dashed var(--bd)}
+.it span:first-child{flex:1;word-break:break-word}
+.it .p{font-variant-numeric:tabular-nums;white-space:nowrap}
+.em{color:var(--mu);padding:12px 4px}
+.tot{display:flex;justify-content:space-between;font-weight:700;font-size:18px;padding-top:10px}
+textarea{width:100%;height:90px;font:12px monospace;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:8px}
+.bk{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed var(--bd);font-size:14px}
+summary{cursor:pointer;font-weight:600}
+.msg{color:var(--ac);font-size:14px;min-height:20px}
+</style></head><body>
+<h1>Udhar Khata</h1>
+
+<div class="card"><div class="sum">
+<div><small>Kul udhar</small><b id="tU">0</b></div>
+<div><small>Kul ada kiya</small><b id="tP">0</b></div>
+<div class="due"><small>Baqaya (dena hai)</small><b id="tD">0</b></div>
+</div></div>
+
+<div class="card">
+<h2>Nayi cheez likhein</h2>
+<div class="row"><input id="dt" type="date" class="g1" aria-label="Tareekh"></div>
+<div class="row"><input id="nm" class="g2" placeholder="Cheez ka naam (jaise chawal)" list="nl" autocomplete="off"><input id="pr" class="g1" type="number" inputmode="decimal" min="0" placeholder="Qeemat"></div>
+<datalist id="nl"></datalist>
+<button id="add" style="width:100%">Khate mein likhein</button>
+</div>
+
+<div class="card">
+<div class="tabs" id="tabs">
+<button data-f="aaj">Aaj</button><button data-f="hafta">Is hafte (7 din)</button><button data-f="mahina">Is mahine</button><button data-f="sab">Sab</button>
+</div>
+<div id="list"></div>
+<div class="tot"><span id="pl">Total</span><span id="pt">0</span></div>
+</div>
+
+<div class="card">
+<h2>Paisay ada karein</h2>
+<div class="row"><input id="pa" class="g1" type="number" inputmode="decimal" min="0" placeholder="Kitne paisay diye"><button id="pay">Ada likhein</button></div>
+<div id="pays"></div>
+</div>
+
+<div class="card">
+<details><summary>Backup aur record saaf karna</summary>
+<p class="msg" id="msg"></p>
+<p style="font-size:14px;color:var(--mu);margin:4px 0">Har tabdeeli par khud backup ban jata hai (aakhri 15). Galti ho to wapis le aayein.</p>
+<div id="bks"></div>
+<p style="font-size:14px;color:var(--mu);margin:12px 0 4px">Apna backup alag jagah (WhatsApp/Notes) mehfooz karne ke liye text copy karein:</p>
+<textarea id="ta" aria-label="Backup text"></textarea>
+<div class="row" style="margin-top:8px"><button class="o" id="mk">Backup text banayein</button><button class="o" id="rs">Is text se wapis laayein</button></div>
+<div style="margin-top:12px"><button class="x" id="clr">Sara record delete karein</button></div>
+</details>
+</div>
+
+<script>
+const K='udhar_v1',B='udhar_bk_v1';
+let D={items:[],pays:[]},F='aaj',A='';
+const $=i=>document.getElementById(i);
+const fm=n=>'Rs '+Math.round(n*100)/100;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const td=()=>fd(new Date());
+const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return fd(d)};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+const inR=d=>F==='aaj'?d===td():F==='hafta'?d>=ago(6)&&d<=td():F==='mahina'?d.slice(0,7)===td().slice(0,7):true;
+const sum=a=>a.reduce((s,x)=>s+x.amt,0);
+function bks(){try{return JSON.parse(localStorage.getItem(B)||'[]')}catch(e){return[]}}
+function load(){try{const s=localStorage.getItem(K);if(s){const o=JSON.parse(s);if(o&&o.items&&o.pays)D=o}}catch(e){}}
+function save(){try{localStorage.setItem(K,JSON.stringify(D));const b=bks();b.unshift({t:new Date().toLocaleString(),d:D});localStorage.setItem(B,JSON.stringify(b.slice(0,15)))}catch(e){}}
+function say(t){$('msg').textContent=t}
+function render(){
+ const U=sum(D.items.map(i=>({amt:i.price}))),P=sum(D.pays);
+ $('tU').textContent=fm(U);$('tP').textContent=fm(P);$('tD').textContent=fm(U-P);
+ document.querySelectorAll('#tabs button').forEach(b=>b.className=b.dataset.f===F?'':'o');
+ const L=D.items.filter(i=>inR(i.date)).sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
+ let h='',cur='';
+ const byD={};L.forEach(i=>(byD[i.date]=byD[i.date]||[]).push(i));
+ Object.keys(byD).sort().reverse().forEach(d=>{
+  h+='<div class="day"><span>'+d+(d===td()?' (aaj)':'')+'</span><span>'+fm(byD[d].reduce((s,i)=>s+i.price,0))+'</span></div>';
+  byD[d].forEach(i=>{h+='<div class="it"><span>'+esc(i.name)+'</span><span class="p">'+fm(i.price)+'</span><button class="x'+(A==='i'+i.id?' on':'')+'" onclick="del(\'items\',\''+i.id+'\')">'+(A==='i'+i.id?'Pakka?':'Hatao')+'</button></div>'});
+ });
+ $('list').innerHTML=h||'<div class="em">Is muddat mein koi cheez nahi likhi. Upar se pehli cheez likhein.</div>';
+ const pp=D.pays.filter(p=>inR(p.date));
+ $('pl').textContent='Is muddat ka udhar';$('pt').textContent=fm(L.reduce((s,i)=>s+i.price,0));
+ $('pays').innerHTML=D.pays.length?D.pays.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(p=>'<div class="it"><span>'+p.date+'</span><span class="p">'+fm(p.amt)+'</span><button class="x'+(A==='p'+p.id?' on':'')+'" onclick="del(\'pays\',\''+p.id+'\')">'+(A==='p'+p.id?'Pakka?':'Hatao')+'</button></div>').join(''):'<div class="em">Abhi koi ada-egi nahi likhi.</div>';
+ const names=[...new Set(D.items.map(i=>i.name))];
+ $('nl').innerHTML=names.map(n=>'<option value="'+esc(n)+'">').join('');
+ const b=bks();
+ $('bks').innerHTML=b.length?b.slice(0,8).map((x,k)=>'<div class="bk"><span>'+esc(x.t)+' ('+x.d.items.length+' cheezein)</span><button class="o" style="padding:4px 10px" onclick="restore('+k+')">Wapis</button></div>').join(''):'<div class="em">Abhi koi backup nahi.</div>';
+}
+function del(k,id){
+ const key=(k==='items'?'i':'p')+id;
+ if(A!==key){A=key;render();return}
+ D[k]=D[k].filter(x=>x.id!==id);A='';save();render();
+}
+function restore(k){const b=bks();if(b[k]){D=b[k].d;save();render();say('Purana record wapis aa gaya.')}}
+$('add').onclick=()=>{
+ const name=$('nm').value.trim(),price=parseFloat($('pr').value),date=$('dt').value||td();
+ if(!name||!(price>=0)){say('Cheez ka naam aur qeemat dono likhein.');return}
+ D.items.push({id:uid(),date,name,price});A='';save();
+ $('nm').value='';$('pr').value='';say('');render();$('nm').focus();
+};
+$('nm').oninput=()=>{const l=D.items.slice().reverse().find(i=>i.name===$('nm').value.trim());if(l&&!$('pr').value)$('pr').value=l.price};
+$('pr').onkeydown=e=>{if(e.key==='Enter')$('add').click()};
+$('pay').onclick=()=>{
+ const amt=parseFloat($('pa').value);
+ if(!(amt>0)){say('Ada ki gayi raqam likhein.');return}
+ D.pays.push({id:uid(),date:td(),amt});A='';save();$('pa').value='';say('');render();
+};
+$('mk').onclick=()=>{$('ta').value=JSON.stringify(D);$('ta').select();say('Text copy kar ke apne paas mehfooz kar lein.')};
+$('rs').onclick=()=>{
+ try{const o=JSON.parse($('ta').value);if(!o||!Array.isArray(o.items)||!Array.isArray(o.pays))throw 0;D=o;save();render();say('Record wapis aa gaya.')}
+ catch(e){say('Yeh backup text sahi nahi hai.')}
+};
+$('clr').onclick=()=>{
+ if(A!=='all'){A='all';$('clr').className='x on';$('clr').textContent='Pakka? Dobara dabayein';return}
+ D={items:[],pays:[]};A='';save();$('clr').className='x';$('clr').textContent='Sara record delete karein';render();say('Sara record delete hua. Upar se purana backup wapis le sakte hain.');
+};
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{F=b.dataset.f;A='';render()});
+$('dt').value=td();load();render();
+</script>
+</body></html>
