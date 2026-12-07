@@ -24,6 +24,8 @@ input,select,textarea{width:100%;background:var(--card);border:1px solid var(--b
 .lk{display:inline-block;border:1px solid var(--bd);border-radius:20px;padding:7px 14px;color:var(--ac);text-decoration:none;background:var(--card);cursor:pointer}
 .tag{font-size:12px;background:var(--ac2);color:var(--ac);border-radius:10px;padding:0 8px;margin-left:6px}
 .note{background:var(--ac2);border-radius:8px;padding:10px 12px;font-size:14px;margin:10px 0}
+.err{background:#fdecec;color:#8a1c1c;border:1px solid #e5b3b3;border-radius:8px;padding:8px 12px;font-size:14px;margin:8px 0}
+:root[data-theme="dark"] .err{background:#3a1919;color:#f5b7b7;border-color:#692c2c}
 .box{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px 12px;margin:10px 0}
 #msgs{min-height:120px}
 .m{padding:10px 12px;border-radius:10px;margin:8px 0;white-space:pre-wrap;word-break:break-word}
@@ -34,7 +36,7 @@ input,select,textarea{width:100%;background:var(--card);border:1px solid var(--b
 <h1>Islamic Kutub Khana</h1>
 <p class="sub">Har maslak ki kutub ki fehrist aur AI madadgar</p>
 <div class="top-bar">
- <div class="chips" id="tabs"><button data-t="lib" class="on">Kutub khana</button><button data-t="ai">AI madadgar</button></div>
+ <div class="chips" id="tabs"><button type="button" data-t="lib" class="on">Kutub khana</button><button type="button" data-t="ai">AI madadgar</button></div>
  <button id="themeBtn" type="button">Theme</button>
 </div>
 
@@ -68,7 +70,7 @@ input,select,textarea{width:100%;background:var(--card);border:1px solid var(--b
 <div id="msgs"></div>
 <div class="row">
  <textarea id="q" rows="2" placeholder="Apna sawal likhein (Urdu ya Roman Urdu)" aria-label="Sawal"></textarea>
- <button class="go" id="send">Poochhein</button>
+ <button class="go" id="send" type="button">Poochhein</button>
 </div>
 <div class="note" id="nt">AI se ghalti ho sakti hai. Hawalay (ayat, hadees number, kitab ka bab) asli kitab se khud tasdeeq karein. Safha number kitab ke editions mein farq hota hai, is liye AI bab/kitab ka hawala deta hai. Zaati ya nazuk masail mein apne maslak ke mufti/alim se rujoo karein.</div>
 </section>
@@ -152,22 +154,71 @@ function lib(){
  $('out').querySelectorAll('.bk').forEach(e=>{e.onclick=()=>openBook(e.dataset);e.onkeydown=ev=>{if(ev.key==='Enter')openBook(e.dataset)}});
 }
 
+/* Storage with IndexedDB + localStorage/memory fallback */
+const memStore=new Map();
 const DB=()=>new Promise((res,rej)=>{
- if(!('indexedDB' in window)){rej(new Error('IndexedDB available nahi hai'));return}
+ if(!('indexedDB' in window)){rej(new Error('IndexedDB unavailable'));return}
  const r=indexedDB.open('kutub',1);
- r.onupgradeneeded=()=>r.result.createObjectStore('f');
+ r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('f'))r.result.createObjectStore('f')};
  r.onsuccess=()=>res(r.result);
- r.onerror=()=>rej(r.error||new Error('DB error'));
+ r.onerror=()=>rej(r.error||new Error('IndexedDB open failed'));
 });
-async function fx(m,k,v){
- const d=await DB();
- return new Promise((res,rej)=>{
-  const t=d.transaction('f',m==='get'?'readonly':'readwrite');
-  const s=t.objectStore('f');
-  const r=m==='put'?s.put(v,k):m==='del'?s.delete(k):s.get(k);
-  t.oncomplete=()=>res(r.result);
-  t.onerror=()=>rej(r.error||new Error('Transaction error'));
- });
+
+async function saveBookRecord(key, rec){
+ try{
+  const d=await DB();
+  await new Promise((res,rej)=>{
+   const t=d.transaction('f','readwrite');
+   const s=t.objectStore('f');
+   const req=s.put(rec,key);
+   req.onsuccess=()=>res();
+   req.onerror=()=>rej(req.error||new Error('IDB put failed'));
+  });
+  return 'IndexedDB';
+ }catch(idbErr){
+  // Fallback for text content if IndexedDB is blocked in sandbox/webview
+  if(rec.textContent!==undefined && rec.textContent.length < 1500000){
+   try{
+    localStorage.setItem('kutub_txt_'+key, JSON.stringify({name:rec.name,type:'text/plain',textContent:rec.textContent}));
+    return 'Browser Storage (TXT)';
+   }catch(_){}
+  }
+  memStore.set(key, rec);
+  return 'Session Memory (temporary)';
+ }
+}
+
+async function getBookRecord(key){
+ try{
+  const d=await DB();
+  const val=await new Promise((res,rej)=>{
+   const t=d.transaction('f','readonly');
+   const s=t.objectStore('f');
+   const req=s.get(key);
+   req.onsuccess=()=>res(req.result);
+   req.onerror=()=>rej(req.error||new Error('IDB get failed'));
+  });
+  if(val)return val;
+ }catch(_){}
+ try{
+  const raw=localStorage.getItem('kutub_txt_'+key);
+  if(raw)return JSON.parse(raw);
+ }catch(_){}
+ return memStore.get(key)||null;
+}
+
+async function delBookRecord(key){
+ try{
+  const d=await DB();
+  await new Promise((res,rej)=>{
+   const t=d.transaction('f','readwrite');
+   const req=t.objectStore('f').delete(key);
+   req.onsuccess=()=>res();
+   req.onerror=()=>rej(req.error);
+  });
+ }catch(_){}
+ try{localStorage.removeItem('kutub_txt_'+key)}catch(_){}
+ memStore.delete(key);
 }
 
 let activeObjectUrl=null;
@@ -180,7 +231,10 @@ function setObjUrl(blob){
 async function fileUI(d,f){
  const key=d.k+'|'+d.n;
  let rec=null;
- try{rec=await fx('get',key)}catch(e){f.textContent='Is browser mein offline file save karne ki sahulat nahi.';return}
+ try{rec=await getBookRecord(key)}catch(e){
+  f.innerHTML='<div class="err">Storage error: '+esc(e.message)+'</div>';
+  return;
+ }
  f.replaceChildren();
  const info=document.createElement('div');info.className='sub';
  const rd=document.createElement('div');
@@ -189,32 +243,44 @@ async function fileUI(d,f){
   const blob=rec instanceof Blob?rec:(rec.blob||null);
   const fileName=(rec.name||(blob&&blob.name)||'book');
   const mime=(rec.type||(blob&&blob.type)||'');
-  const isText=mime.startsWith('text/')||/\.txt$/i.test(fileName);
+  const isText=typeof rec.textContent==='string'||mime.startsWith('text/')||/\.txt$/i.test(fileName);
   const isPdf=mime==='application/pdf'||/\.pdf$/i.test(fileName);
 
-  info.textContent='Mehfooz file: '+fileName;
+  info.textContent='Mehfooz file: '+fileName+(rec.storageVia?' ('+rec.storageVia+')':'');
   const bt=document.createElement('button');bt.type='button';bt.className='go';bt.textContent='Offline parhein';
   bt.onclick=async()=>{
-   if(!blob){rd.textContent='File ka data khali ya damaged hai, dobara jodein.';return}
+   if(typeof rec.textContent==='string'){
+    const pre=document.createElement('pre');pre.className='rd';pre.textContent=rec.textContent;
+    rd.replaceChildren(pre);
+    return;
+   }
+   if(!blob){
+    rd.innerHTML='<div class="err">File ka data maujood nahi mila. Dobara jodein.</div>';
+    return;
+   }
    if(isText){
     try{
      const t=await blob.text();
      const pre=document.createElement('pre');pre.className='rd';pre.textContent=t;
      rd.replaceChildren(pre);
-    }catch(err){rd.textContent='TXT file parhne mein masla aya: '+err.message}
+    }catch(err){rd.innerHTML='<div class="err">TXT file parhne mein masla aya: '+esc(err.message)+'</div>'}
    }else{
-    const url=setObjUrl(blob);
-    const link=document.createElement('a');
-    link.className='lk';link.target='_blank';link.rel='noopener';link.href=url;
-    link.textContent='Naye tab mein kholein / Download karein';
-    rd.replaceChildren(link);
-    if(isPdf){
-     const hint=document.createElement('div');hint.className='sub';hint.style.margin='8px 0 0';
-     hint.textContent='Agar neeche viewer mein PDF na dikhe to upar wale button se kholein.';
-     const iframe=document.createElement('iframe');
-     iframe.className='pdf-frame';
-     iframe.src=url;
-     rd.append(hint,iframe);
+    try{
+     const url=setObjUrl(blob);
+     const link=document.createElement('a');
+     link.className='lk';link.target='_blank';link.rel='noopener noreferrer';link.href=url;
+     link.textContent='Naye tab mein kholein / Download karein';
+     rd.replaceChildren(link);
+     if(isPdf){
+      const hint=document.createElement('div');hint.className='sub';hint.style.margin='8px 0 0';
+      hint.textContent='Agar neeche viewer mein PDF na dikhe (sandbox/mobile restriction ki wajah se), to upar wale link se kholein.';
+      const iframe=document.createElement('iframe');
+      iframe.className='pdf-frame';
+      iframe.src=url;
+      rd.append(hint,iframe);
+     }
+    }catch(err){
+     rd.innerHTML='<div class="err">File kholne mein masla aya: '+esc(err.message)+'</div>';
     }
    }
   };
@@ -222,30 +288,48 @@ async function fileUI(d,f){
   const dl=document.createElement('button');dl.type='button';dl.textContent='File hataein';
   dl.onclick=async()=>{
    if(activeObjectUrl){URL.revokeObjectURL(activeObjectUrl);activeObjectUrl=null}
-   await fx('del',key);
+   await delBookRecord(key);
    fileUI(d,f);
   };
 
   const row=document.createElement('div');row.className='chips';row.append(bt,dl);
   f.append(info,row,rd);
  }else{
-  info.textContent='Offline parhne ke liye is kitab ki PDF ya TXT file (jo aap ne khud download ki ho) yahan jodein. Wo sirf aap ke phone/browser mein mehfooz hogi.';
+  info.textContent='Offline parhne ke liye is kitab ki PDF ya TXT file (jo aap ne khud download ki ho) yahan jodein.';
   const lb=document.createElement('label');lb.className='lk';lb.textContent='Apni file jodein (PDF/TXT)';
   const inp=document.createElement('input');inp.type='file';inp.accept='.pdf,.txt,application/pdf,text/plain';inp.hidden=true;
+
+  const sampleBtn=document.createElement('button');sampleBtn.type='button';sampleBtn.textContent='Sample TXT note jodein';
+  sampleBtn.onclick=async()=>{
+   const sampleText=d.n+'\nMusannif: '+(d.a||'Unknown')+'\nMaslak: '+d.m+'\n\nYeh aik namoona (sample) offline note hai jo aapke browser/device mein mehfooz kiya gaya hai taake aap offline reader ka test kar sakein.';
+   const via=await saveBookRecord(key,{name:d.n.replace(/\s+/g,'_')+'_sample.txt',type:'text/plain',textContent:sampleText,storageVia:'Sample Note'});
+   rec=await getBookRecord(key);
+   if(rec){rec.storageVia=via}
+   fileUI(d,f);
+  };
+
   inp.onchange=async()=>{
    const fl=inp.files&&inp.files[0];if(!fl)return;
-   info.textContent='File mehfooz ki ja rahi hai...';
+   info.textContent='File mehfooz ki ja rahi hai: '+fl.name+'...';
    try{
+    const isTxt=fl.type.startsWith('text/')||/\.txt$/i.test(fl.name);
     const buf=await fl.arrayBuffer();
-    const safeBlob=new Blob([buf],{type:fl.type||(/\.pdf$/i.test(fl.name)?'application/pdf':'text/plain')});
-    await fx('put',key,{blob:safeBlob,name:fl.name,type:safeBlob.type});
+    const mime=fl.type||(/\.pdf$/i.test(fl.name)?'application/pdf':'text/plain');
+    const safeBlob=new Blob([buf],{type:mime});
+    const record={blob:safeBlob,name:fl.name,type:mime};
+    if(isTxt && fl.size < 1500000){
+     record.textContent=await safeBlob.text();
+    }
+    const via=await saveBookRecord(key,record);
+    const loaded=await getBookRecord(key);
+    if(loaded){loaded.storageVia=via}
     fileUI(d,f);
    }catch(e){
-    info.textContent='File save nahi ho saki (storage jagah kam ho sakti hai ya file bari hai).';
+    f.insertAdjacentHTML('beforeend','<div class="err">File save nahi ho saki: '+esc(e.message||'Storage blocked ya jagah kam hai')+'</div>');
    }
   };
   lb.append(inp);
-  const row=document.createElement('div');row.className='chips';row.append(lb);
+  const row=document.createElement('div');row.className='chips';row.append(lb,sampleBtn);
   f.append(info,row);
  }
 }
@@ -253,7 +337,7 @@ async function fileUI(d,f){
 function openBook(d){
  const b=$('bd'),q=encodeURIComponent(d.n.replace(/\([^)]*\)/g,'').trim()+' '+d.a);
  b.hidden=false;
- b.innerHTML='<b id="bt"></b><div id="ba" class="sub"></div><div class="chips"><button type="button" class="go" id="bai">AI se is kitab ka taaruf</button><a class="lk" target="_blank" rel="noopener" href="https://www.google.com/search?q='+q+'">Google par dhoondein</a><a class="lk" target="_blank" rel="noopener" href="https://archive.org/search?query='+q+'">Archive.org par dhoondein</a></div><div class="sub">Mukammal kitab is app ke andar nahi hai. Upar ke links se online talaash karein.</div>';
+ b.innerHTML='<b id="bt"></b><div id="ba" class="sub"></div><div class="chips"><button type="button" class="go" id="bai">AI se is kitab ka taaruf</button><a class="lk" target="_blank" rel="noopener noreferrer" href="https://www.google.com/search?q='+q+'">Google par dhoondein</a><a class="lk" target="_blank" rel="noopener noreferrer" href="https://archive.org/search?query='+q+'">Archive.org par dhoondein</a></div><div class="sub">Mukammal kitab is app ke andar nahi hai. Upar ke links se online talaash karein.</div>';
  $('bt').textContent=d.n;$('ba').textContent=d.a+' ('+d.m+')';
  $('bai').onclick=()=>{
   $('mz').value=d.k;
@@ -280,7 +364,7 @@ function setApiKey(k){try{if(k)localStorage.setItem(KEY_STORAGE,k.trim());else l
 function refreshKeyStatus(){
  const k=getApiKey();
  $('apiKeyInput').value=k;
- $('keyStatus').textContent=k?'Gemini API Key save hai.':'Koi API key save nahi hai (sirf Claude environment mein bina key ke chalega).';
+ $('keyStatus').textContent=k?'Gemini API Key save hai.':'Koi API key save nahi hai (Claude ke bahar chalane ke liye Gemini API key zaroori hai).';
 }
 refreshKeyStatus();
 
@@ -320,7 +404,7 @@ async function ask(){
 
  if(!claudeSample && !apiKey){
   $('keyBox').hidden=false;
-  addM('a','AI abhi shuru nahi ho saka. Agar aap Claude ke andar hain to ijazat (Allow) dein, warna upar "API Key" box mein apni Gemini API Key save karein.');
+  addM('a','AI abhi shuru nahi ho saka. Claude ke bahar browser mein AI chalane ke liye upar "API Key" box khol kar apni Gemini API Key save karein.');
   return;
  }
 
