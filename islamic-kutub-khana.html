@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Islamic Kutub Khana</title>
+<style>
+:root{--bg:#f4f1ea;--card:#fff;--tx:#1b2320;--mu:#66706b;--ac:#14654a;--ac2:#e4efe9;--bd:#d6d1c4;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111815;--card:#19221e;--tx:#e8eee9;--mu:#99a69e;--ac:#59c79a;--ac2:#18312a;--bd:#2d3a34;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111815;--card:#19221e;--tx:#e8eee9;--mu:#99a69e;--ac:#59c79a;--ac2:#18312a;--bd:#2d3a34;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--tx);font:16px/1.55 Georgia,"Times New Roman",serif;padding:12px;max-width:720px;margin:0 auto}
+h1{font-size:23px;margin:4px 0 2px}h2{font-size:15px;margin:16px 0 6px;color:var(--ac);letter-spacing:.3px}
+.sub{color:var(--mu);font-size:14px;margin:0 0 12px}
+button,select,input,textarea{font:inherit;color:var(--tx)}
+button{cursor:pointer;border-radius:20px;border:1px solid var(--bd);background:var(--card);padding:7px 14px}
+button.on,button.go{background:var(--ac);color:var(--card);border-color:var(--ac)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+input,select,textarea{width:100%;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px}
+.bk{display:flex;justify-content:space-between;gap:10px;background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:8px 12px;margin-bottom:6px}
+.bk span{color:var(--mu);font-size:14px;text-align:right}
+.tag{font-size:12px;background:var(--ac2);color:var(--ac);border-radius:10px;padding:0 8px;margin-left:6px}
+.note{background:var(--ac2);border-radius:8px;padding:8px 12px;font-size:14px;margin:10px 0}
+#msgs{min-height:120px}
+.m{padding:10px 12px;border-radius:10px;margin:8px 0;white-space:pre-wrap;word-break:break-word}
+.u{background:var(--ac2)}.a{background:var(--card);border:1px solid var(--bd)}
+.row{display:flex;gap:8px;margin-top:8px}.row button{white-space:nowrap}
+</style></head><body>
+<h1>Islamic Kutub Khana</h1>
+<p class="sub">Har maslak ki kutub ki fehrist aur AI madadgar</p>
+<div class="chips" id="tabs"><button data-t="lib" class="on">Kutub khana</button><button data-t="ai">AI madadgar</button></div>
+
+<section id="lib">
+<input id="sq" placeholder="Kitab ya musannif ka naam talaash karein" aria-label="Talaash">
+<div class="chips" id="ms"></div>
+<div id="out"></div>
+<div class="note">Ye kutub ki <b>fehrist</b> hai, kitabon ka mukammal matan nahi. Asli kitab maktaba, dar-ul-ulum ya mustanad publisher se hasil karein.</div>
+</section>
+
+<section id="ai" hidden>
+<label for="mz" class="sub">Apna maslak chunein:</label>
+<select id="mz"></select>
+<div id="msgs"></div>
+<div class="row"><textarea id="q" rows="2" placeholder="Apna sawal likhein (Urdu ya Roman Urdu)" aria-label="Sawal"></textarea><button class="go" id="send">Poochhein</button></div>
+<div class="note" id="nt">AI se ghalti ho sakti hai. Hawalay (ayat, hadees number, kitab ka bab) asli kitab se khud tasdeeq karein. Safha number kitab ke editions mein farq hota hai, is liye AI bab/kitab ka hawala deta hai. Zaati ya nazuk masail mein apne maslak ke mufti/alim se rujoo karein.</div>
+</section>
+
+<script>
+const SH=['Sahih al-Bukhari|Imam Bukhari','Sahih Muslim|Imam Muslim','Sunan Abi Dawud|Abu Dawud','Jami al-Tirmidhi|Imam Tirmidhi','Sunan al-Nasai|Imam Nasai','Sunan Ibn Majah|Ibn Majah'];
+const HI=['Sirat Ibn Hisham|Ibn Hisham','Tarikh al-Tabari|Ibn Jarir al-Tabari','Al-Bidaya wa al-Nihaya|Ibn Kathir','Siyar Alam al-Nubala|Imam Dhahabi','Ar-Raheeq al-Makhtum (Seerat)|Safiur Rahman Mubarakpuri'];
+const L={
+hanafi:{n:'Hanafi',s:[
+['Imam Abu Hanifa aur shagird',['Al-Fiqh al-Akbar (mansoob)|Imam Abu Hanifa','Musnad Abi Hanifa|riwayat Imam Abu Hanifa','Kitab al-Athar|Imam Muhammad al-Shaybani','Al-Jami al-Saghir|Imam Muhammad al-Shaybani','Kitab al-Kharaj|Imam Abu Yusuf']],
+['Aqeedah',['Aqeedah al-Tahawiyyah|Imam Tahawi','Kitab al-Tawhid|Imam Maturidi','Sharh Aqaid al-Nasafi|Taftazani']],
+['Fiqh ke masail',['Mukhtasar al-Quduri|Imam Quduri','Al-Hidayah|Burhanuddin al-Marghinani','Radd al-Muhtar (Shami)|Ibn Abidin','Fatawa Alamgiri|ulama ki jamaat','Bahishti Zewar (Urdu)|Ashraf Ali Thanvi','Bahar-e-Shariat (Urdu)|Amjad Ali Azmi','Fatawa Rizvia (Urdu)|Ahmad Raza Khan']],
+['Quran tarjuma aur tafseer',['Maariful Quran (Urdu)|Mufti Muhammad Shafi','Bayan ul Quran (Urdu)|Ashraf Ali Thanvi','Kanz ul Iman (Urdu tarjuma)|Ahmad Raza Khan','Ahkam al-Quran|Imam Jassas']],
+['Hadees (Hanafi nuqta-e-nazar)',['Sharh Maani al-Athar|Imam Tahawi','Ila al-Sunan|Zafar Ahmad Uthmani','Mishkat al-Masabih|Khatib Tabrizi']],
+['Jamia nisab (Dars-e-Nizami)',['Hidayat al-Nahw|Abhari','Usul al-Shashi|Nizam al-Din Shashi','Nur al-Anwar|Mulla Jiwan','Sharh al-Wiqaya|Ubaydullah Mahbubi','Jalalayn|Mahalli, Suyuti']]]},
+maliki:{n:'Maliki',s:[
+['Imam Malik',['Al-Muwatta|Imam Malik','Al-Mudawwana|Imam Sahnun (riwayat Ibn al-Qasim)']],
+['Aqeedah aur fiqh',['Al-Risala|Ibn Abi Zayd al-Qayrawani','Mukhtasar Khalil|Khalil ibn Ishaq','Bidayat al-Mujtahid|Ibn Rushd (taqabuli)']],
+['Quran tafseer',['Tafsir al-Qurtubi|Imam Qurtubi','Ahkam al-Quran|Ibn al-Arabi']],
+['Jamia nisab',['Matn al-Ashmawiyya|Abd al-Rahman al-Ashmawi','Al-Risala|Ibn Abi Zayd','Mukhtasar Khalil|Khalil']]]},
+shafii:{n:"Shafi'i",s:[
+['Imam Shafi',['Al-Umm|Imam Shafi','Al-Risala (usul)|Imam Shafi']],
+['Aqeedah (Ashari)',['Al-Luma|Imam Ashari','Al-Itiqad|Imam Bayhaqi']],
+['Fiqh',['Minhaj al-Talibin|Imam Nawawi','Al-Majmu|Imam Nawawi','Umdat al-Salik|Ibn Naqib al-Misri','Fath al-Muin|Zayn al-Din al-Malibari']],
+['Quran tafseer',['Tafsir al-Jalalayn|Mahalli, Suyuti','Tafsir al-Baghawi|Imam Baghawi','Mafatih al-Ghayb|Imam Razi']],
+['Hadees',['Riyad al-Salihin|Imam Nawawi','Al-Arbaun|Imam Nawawi','Al-Sunan al-Kubra|Imam Bayhaqi','Fath al-Bari|Ibn Hajar']],
+['Jamia nisab',['Matn Abi Shuja (Ghayat al-Taqrib)|Abu Shuja','Minhaj al-Talibin|Nawawi','Fath al-Muin|Malibari']]]},
+hanbali:{n:'Hanbali',s:[
+['Imam Ahmad',['Musnad Ahmad|Imam Ahmad ibn Hanbal','Usul al-Sunna|Imam Ahmad']],
+['Aqeedah',['Lumat al-Itiqad|Ibn Qudama','Al-Aqeedah al-Wasitiyya|Ibn Taymiyya']],
+['Fiqh',['Umdat al-Fiqh|Ibn Qudama','Al-Mughni|Ibn Qudama','Zad al-Mustaqni|Al-Hajjawi']],
+['Quran tafseer',['Zad al-Masir|Ibn al-Jawzi','Tafsir al-Sadi|Abd al-Rahman al-Sadi']],
+['Jamia nisab',['Umdat al-Fiqh|Ibn Qudama','Zad al-Mustaqni|Hajjawi','Al-Aqeedah al-Wasitiyya|Ibn Taymiyya']]]},
+ahlhadith:{n:'Ahl-e-Hadith / Salafi',s:[
+['Aqeedah',['Kitab al-Tawhid|Muhammad ibn Abd al-Wahhab','Al-Aqeedah al-Wasitiyya|Ibn Taymiyya']],
+['Fiqh aur dalail',['Bulugh al-Maram|Ibn Hajar','Nayl al-Awtar|Imam Shawkani','Fiqh al-Sunnah|Sayyid Sabiq']],
+['Quran tafseer',['Tafsir Ibn Kathir|Ibn Kathir','Tafsir al-Sadi|Abd al-Rahman al-Sadi','Ahsan al-Bayan (Urdu)|Salahuddin Yusuf']],
+['Hadees ki sharhain',['Fath al-Bari|Ibn Hajar','Sharh Sahih Muslim|Imam Nawawi']]]},
+shia:{n:"Shia Ja'fari (Ithna Ashari)",s:[
+['Aimma ki taleemat',['Nahj al-Balagha|Sharif al-Radi','Sahifa Sajjadiyya|Imam Zayn al-Abidin','Risalat al-Huquq|Imam Zayn al-Abidin']],
+['Aqeedah',['Al-Itiqadat|Shaykh Saduq','Tajrid al-Itiqad|Nasir al-Din Tusi','Awail al-Maqalat|Shaykh Mufid']],
+['Hadees (Kutub-e-Arba)',['Al-Kafi|Kulayni','Man La Yahduruhu al-Faqih|Shaykh Saduq','Tahdhib al-Ahkam|Shaykh Tusi','Al-Istibsar|Shaykh Tusi','Bihar al-Anwar|Allama Majlisi']],
+['Fiqh',['Sharai al-Islam|Muhaqqiq Hilli','Jawahir al-Kalam|Shaykh Najafi','Al-Urwa al-Wuthqa|Sayyid Yazdi','Tawzih al-Masail|marjaa ki risalay']],
+['Quran tafseer',['Tafsir al-Mizan|Allama Tabatabai','Majma al-Bayan|Tabrasi','Tafsir-e-Namuna|Makarim Shirazi']],
+['Tarikh',['Al-Irshad|Shaykh Mufid','Maqatil al-Talibiyyin|Abu al-Faraj al-Isfahani','Tarikh al-Yaqubi|Yaqubi','Tarikh al-Tabari|Ibn Jarir al-Tabari']],
+['Hawza nisab',['Sharh al-Lumah|Shahid Thani','Kifayat al-Usul|Akhund Khurasani','Makasib|Shaykh Ansari','Rasail|Shaykh Ansari']]]}
+};
+const SUNNI=['hanafi','maliki','shafii','hanbali','ahlhadith'];
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function secs(id){
+ const s=L[id].s.slice();
+ if(SUNNI.includes(id)){s.push(['Kutub-e-Sitta (sab Ahl-e-Sunnat)',SH]);s.push(['Tarikh aur seerat',HI])}
+ return s;
+}
+let cur='hanafi';
+function chips(){
+ $('ms').innerHTML=Object.keys(L).map(k=>'<button data-k="'+k+'" class="'+(k===cur?'on':'')+'">'+esc(L[k].n)+'</button>').join('');
+ $('ms').querySelectorAll('button').forEach(b=>b.onclick=()=>{cur=b.dataset.k;$('sq').value='';lib()});
+}
+function lib(){
+ const q=$('sq').value.trim().toLowerCase();
+ chips();
+ let h='',n=0;
+ (q?Object.keys(L):[cur]).forEach(id=>{
+  secs(id).forEach(([t,items])=>{
+   const f=items.filter(x=>!q||x.toLowerCase().includes(q)||t.toLowerCase().includes(q));
+   if(!f.length)return;
+   h+='<h2>'+esc(t)+(q?'<span class="tag">'+esc(L[id].n)+'</span>':'')+'</h2>';
+   f.forEach(x=>{const p=x.split('|');n++;h+='<div class="bk"><b>'+esc(p[0])+'</b><span>'+esc(p[1]||'')+'</span></div>'});
+  });
+ });
+ $('out').innerHTML=h||'<p class="sub">Kuch nahi mila.</p>';
+}
+$('sq').oninput=lib;
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('#tabs button').forEach(x=>x.className=x===b?'on':'');
+ $('lib').hidden=b.dataset.t!=='lib';$('ai').hidden=b.dataset.t!=='ai';
+});
+$('mz').innerHTML=Object.keys(L).map(k=>'<option value="'+k+'">'+esc(L[k].n)+'</option>').join('')+'<option value="all">Sab maslak ke aqwal (taqabuli)</option>';
+
+const H=[];let busy=false;
+const SYS=m=>"Tum aik Islami ilm ke madadgar ho. Jawab usi zubaan aur andaaz mein do jis mein sawal poochha gaya (Urdu/Roman Urdu/English). Sawal poochne wale ka maslak: "+m+". Is maslak ki mustanad kutub aur usool ke mutabiq jawab do. Hawalay is tarah do: Quran (surah naam aur ayat number), Hadees (kitab ka naam, hadees number ya kitab/bab, aur jahan maloom ho hadees ka darja/rae), Fiqh/Aqeedah ki kitab (kitab ka naam, musannif, bab ya kitab ka hissa), aur ulama ki rae. Safha number KABHI andaza se ya khud se mat likho kyunke editions mein farq hota hai; agar yaqeen na ho to sirf bab/kitab likho aur kaho ke safha apni edition mein dekh len. Koi hawala ya hadees mashkook ho ya yaad na ho to saaf bata do, kabhi gharh kar mat likho. Agar ulama ka ikhtilaf ho to mukhtasar bayan karo bina kisi firqe ki tauheen ke. Zaati ya nazuk masail mein ahl-e-ilm se rujoo ka mashwara do. Jawab saaf aur mukhtasar rakho.";
+function addM(c,t){const d=document.createElement('div');d.className='m '+c;d.textContent=t;$('msgs').appendChild(d);return d}
+async function ask(){
+ const q=$('q').value.trim();if(!q||busy)return;
+ const s=window.claude&&claude.use?await claude.use('sample'):null;
+ if(!s){addM('a','AI madadgar is jagah dastiyab nahi. Is link ko Claude ke andar kholein.');return}
+ busy=true;$('send').disabled=true;$('q').value='';
+ H.push({role:'user',content:q});addM('u',q);
+ const m=$('mz').value==='all'?'tamam maslak (har maslak ka mauqif alag alag batao)':L[$('mz').value].n;
+ const ms=H.slice(-7).map(x=>({role:x.role,content:x.content}));
+ while(ms[0].role!=='user')ms.shift();
+ ms[0]={role:'user',content:SYS(m)+"\n\nSawal: "+ms[0].content};
+ const a=addM('a','...');
+ try{
+  const r=await s(ms,{cache:false,onText:({text})=>{a.textContent=text}});
+  a.textContent=r.text;H.push({role:'assistant',content:r.text});
+ }catch(e){
+  a.textContent=e&&e.code==='rate_limited'?'Thori der baad dobara koshish karein.':'Jawab nahi aa saka. Dobara koshish karein.';H.pop();
+ }
+ busy=false;$('send').disabled=false;
+}
+$('send').onclick=ask;
+lib();
+</script>
+</body></html>
