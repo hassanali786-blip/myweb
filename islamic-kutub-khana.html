@@ -13,13 +13,16 @@ h1{font-size:23px;margin:4px 0 2px}h2{font-size:15px;margin:16px 0 6px;color:var
 button,select,input,textarea{font:inherit;color:var(--tx)}
 button{cursor:pointer;border-radius:20px;border:1px solid var(--bd);background:var(--card);padding:7px 14px}
 button.on,button.go{background:var(--ac);color:var(--card);border-color:var(--ac)}
+button.sm{padding:4px 10px;font-size:13px;border-radius:14px}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;align-items:center}
 input,select,textarea{width:100%;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px}
+select{width:auto;padding:6px 12px;border-radius:16px}
 .bk{display:flex;justify-content:space-between;gap:10px;background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:8px 12px;margin-bottom:6px;cursor:pointer}
 .bk:hover{border-color:var(--ac)}
 .bk span{color:var(--mu);font-size:14px;text-align:right}
-.rd{max-height:65vh;overflow:auto;white-space:pre-wrap;background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:10px;font-size:15px;margin-top:8px}
+.rd{max-height:65vh;overflow:auto;white-space:pre-wrap;background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:12px;font-size:16px;margin-top:8px;line-height:1.8}
+.urdu-txt{direction:rtl;text-align:right;font-family:"Jameel Noori Nastaliq","Noto Nastaliq Urdu",Georgia,serif;font-size:19px}
 .pdf-frame{width:100%;height:65vh;border:1px solid var(--bd);border-radius:8px;margin-top:8px;background:var(--card)}
 .lk{display:inline-block;border:1px solid var(--bd);border-radius:20px;padding:7px 14px;color:var(--ac);text-decoration:none;background:var(--card);cursor:pointer}
 .tag{font-size:12px;background:var(--ac2);color:var(--ac);border-radius:10px;padding:0 8px;margin-left:6px}
@@ -28,10 +31,15 @@ input,select,textarea{width:100%;background:var(--card);border:1px solid var(--b
 :root[data-theme="dark"] .err{background:#3a1919;color:#f5b7b7;border-color:#692c2c}
 .box{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px 12px;margin:10px 0}
 #msgs{min-height:120px}
-.m{padding:10px 12px;border-radius:10px;margin:8px 0;white-space:pre-wrap;word-break:break-word}
+.m-wrap{margin:8px 0}
+.m{padding:10px 12px;border-radius:10px;white-space:pre-wrap;word-break:break-word}
 .u{background:var(--ac2)}.a{background:var(--card);border:1px solid var(--bd)}
+.m-tools{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px;align-items:center}
+.m-img{max-width:220px;max-height:180px;border-radius:8px;display:block;margin-top:6px;border:1px solid var(--bd)}
 .row{display:flex;gap:8px;margin-top:8px;align-items:center}.row button{white-space:nowrap}
 .top-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.img-prev{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:6px 10px;margin-top:6px;font-size:13px}
+.img-prev img{width:44px;height:44px;object-fit:cover;border-radius:6px}
 </style></head><body>
 <h1>Islamic Kutub Khana</h1>
 <p class="sub">Har maslak ki kutub ki fehrist aur AI madadgar</p>
@@ -49,16 +57,21 @@ input,select,textarea{width:100%;background:var(--card);border:1px solid var(--b
 </section>
 
 <section id="ai" hidden>
-<div class="row">
- <div style="flex:1">
-  <label for="mz" class="sub">Apna maslak chunein:</label>
-  <select id="mz"></select>
- </div>
- <button type="button" id="toggleKey" style="align-self:flex-end">API Key</button>
+<div class="chips">
+ <label for="mz" class="sub" style="margin:0">Maslak:</label>
+ <select id="mz"></select>
+ <label for="langSel" class="sub" style="margin:0">Jawab ki zubaan:</label>
+ <select id="langSel">
+  <option value="Roman Urdu">Roman Urdu</option>
+  <option value="Urdu (اردو)">Urdu (اردو)</option>
+  <option value="English">English</option>
+  <option value="Arabic (العربية)">Arabic (العربية)</option>
+ </select>
+ <button type="button" id="toggleKey">API Key</button>
 </div>
 
 <div id="keyBox" class="box" hidden>
- <div class="sub" style="margin-bottom:6px">Agar aap Claude ke bahar browser mein AI chalana chahte hain to apni <b>Gemini API Key</b> yahan save karein (ye sirf aapke browser mein mehfooz rahegi):</div>
+ <div class="sub" style="margin-bottom:6px">Apni <b>Gemini API Key</b> yahan save karein (ye sirf aapke browser mein mehfooz rahegi):</div>
  <input id="apiKeyInput" type="password" placeholder="Gemini API Key yahan likhein (AIza...)">
  <div class="chips">
   <button type="button" class="go" id="saveKey">Key Save Karein</button>
@@ -68,8 +81,19 @@ input,select,textarea{width:100%;background:var(--card);border:1px solid var(--b
 </div>
 
 <div id="msgs"></div>
+
+<div id="imgPreviewBox" class="img-prev" hidden>
+ <img id="imgThumb" alt="Selected photo">
+ <span id="imgName" style="flex:1"></span>
+ <button type="button" class="sm" id="removeImg">Hatayein</button>
+</div>
+
 <div class="row">
- <textarea id="q" rows="2" placeholder="Apna sawal likhein (Urdu ya Roman Urdu)" aria-label="Sawal"></textarea>
+ <label class="lk" title="Photo jodein">
+  Photo
+  <input id="photoInput" type="file" accept="image/*" hidden>
+ </label>
+ <textarea id="q" rows="2" placeholder="Apna sawal likhein ya photo jodein..." aria-label="Sawal"></textarea>
  <button class="go" id="send" type="button">Poochhein</button>
 </div>
 <div class="note" id="nt">AI se ghalti ho sakti hai. Hawalay (ayat, hadees number, kitab ka bab) asli kitab se khud tasdeeq karein. Safha number kitab ke editions mein farq hota hai, is liye AI bab/kitab ka hawala deta hai. Zaati ya nazuk masail mein apne maslak ke mufti/alim se rujoo karein.</div>
@@ -77,7 +101,6 @@ input,select,textarea{width:100%;background:var(--card);border:1px solid var(--b
 
 <script>
 const DEFAULT_GEMINI_KEY = '';
-const DEFAULT_PROXY_URL = '';
 
 const SH=['Sahih al-Bukhari|Imam Bukhari','Sahih Muslim|Imam Muslim','Sunan Abi Dawud|Abu Dawud','Jami al-Tirmidhi|Imam Tirmidhi','Sunan al-Nasai|Imam Nasai','Sunan Ibn Majah|Ibn Majah'];
 const HI=['Sirat Ibn Hisham|Ibn Hisham','Tarikh al-Tabari|Ibn Jarir al-Tabari','Al-Bidaya wa al-Nihaya|Ibn Kathir','Siyar Alam al-Nubala|Imam Dhahabi','Ar-Raheeq al-Makhtum (Seerat)|Safiur Rahman Mubarakpuri'];
@@ -157,6 +180,48 @@ function lib(){
  $('out').querySelectorAll('.bk').forEach(e=>{e.onclick=()=>openBook(e.dataset);e.onkeydown=ev=>{if(ev.key==='Enter')openBook(e.dataset)}});
 }
 
+/* Urdu <-> Roman Urdu transliterator for text books */
+const URDU_TO_ROMAN={
+ 'ا':'a','آ':'aa','ب':'b','پ':'p','ت':'t','ٹ':'t','ث':'s','ج':'j','چ':'ch','ح':'h','خ':'kh',
+ 'د':'d','ڈ':'d','ذ':'z','ر':'r','ڑ':'r','ز':'z','ژ':'zh','س':'s','ش':'sh','ص':'s','ض':'z',
+ 'ط':'t','ظ':'z','ع':'a','غ':'gh','ف':'f','ق':'q','ک':'k','گ':'g','ل':'l','م':'m','ن':'n',
+ 'ں':'n','و':'o','ؤ':'o','ہ':'h','ھ':'h','ء':'','ی':'i','ئ':'i','ے':'e',' ': ' ',
+ 'َ':'a','ِ':'i','ُ':'u','ّ':'','ٰ':'a','ً':'an','ٍ':'in','ٌ':'un','ْ':'','۔':'.','،':',','؟':'?'
+};
+const ROMAN_TO_URDU=[
+ ['kh','خ'],['gh','غ'],['sh','ش'],['ch','چ'],['th','تھ'],['ph','پھ'],['bh','بھ'],['dh','دھ'],['kh','خ'],
+ ['aa','آ'],['ai','ے'],['au','او'],['ee','ی'],['oo','و'],
+ ['a','ا'],['b','ب'],['c','ک'],['d','د'],['e','ے'],['f','ف'],['g','گ'],['h','ہ'],['i','ی'],['j','ج'],
+ ['k','ک'],['l','ل'],['m','م'],['n','ن'],['o','و'],['p','پ'],['q','ق'],['r','ر'],['s','س'],['t','ت'],
+ ['u','اُ'],['v','و'],['w','و'],['x','کس'],['y','ی'],['z','ز']
+];
+function toRomanUrdu(str){
+ let out='';
+ for(const ch of str){
+  if(URDU_TO_ROMAN[ch]!==undefined)out+=URDU_TO_ROMAN[ch];
+  else out+=ch;
+ }
+ return out;
+}
+function toUrduScript(str){
+ if(/[\u0600-\u06FF]/.test(str))return str;
+ let i=0,out='';
+ const s=str.toLowerCase();
+ while(i<s.length){
+  let matched=false;
+  for(const [lat,ur] of ROMAN_TO_URDU){
+   if(s.startsWith(lat,i)){out+=ur;i+=lat.length;matched=true;break}
+  }
+  if(!matched){out+=str[i];i++}
+ }
+ return out;
+}
+function convertBookText(raw, mode){
+ if(mode==='roman')return toRomanUrdu(raw);
+ if(mode==='urdu')return toUrduScript(raw);
+ return raw;
+}
+
 /* Storage with IndexedDB + localStorage/memory fallback */
 const memStore=new Map();
 const DB=()=>new Promise((res,rej)=>{
@@ -186,7 +251,7 @@ async function saveBookRecord(key, rec){
    }catch(_){}
   }
   memStore.set(key, rec);
-  return 'Session Memory (temporary)';
+  return 'Session Memory';
  }
 }
 
@@ -230,6 +295,51 @@ function setObjUrl(blob){
  return activeObjectUrl;
 }
 
+async function renderBookReader(rec, rd, scriptMode){
+ const blob=rec instanceof Blob?rec:(rec.blob||null);
+ const fileName=(rec.name||(blob&&blob.name)||'book');
+ const mime=(rec.type||(blob&&blob.type)||'');
+ const isText=typeof rec.textContent==='string'||mime.startsWith('text/')||/\.txt$/i.test(fileName);
+ const isPdf=mime==='application/pdf'||/\.pdf$/i.test(fileName);
+
+ if(isText){
+  let rawText='';
+  if(typeof rec.textContent==='string')rawText=rec.textContent;
+  else if(blob)rawText=await blob.text();
+  if(!rawText){
+   rd.innerHTML='<div class="err">Text file khali hai ya parhi nahi ja saki.</div>';
+   return;
+  }
+  const pre=document.createElement('pre');
+  pre.className='rd'+(scriptMode==='urdu'?' urdu-txt':'');
+  pre.textContent=convertBookText(rawText, scriptMode);
+  rd.replaceChildren(pre);
+  return;
+ }
+
+ if(!blob){
+  rd.innerHTML='<div class="err">File ka data maujood nahi mila. Dobara jodein.</div>';
+  return;
+ }
+ try{
+  const url=setObjUrl(blob);
+  const link=document.createElement('a');
+  link.className='lk';link.target='_blank';link.rel='noopener noreferrer';link.href=url;
+  link.textContent='Naye tab mein kholein / Download karein';
+  rd.replaceChildren(link);
+  if(isPdf){
+   const hint=document.createElement('div');hint.className='sub';hint.style.margin='8px 0 0';
+   hint.textContent='Agar neeche viewer mein PDF na dikhe to upar wale button se naye tab mein kholein.';
+   const iframe=document.createElement('iframe');
+   iframe.className='pdf-frame';
+   iframe.src=url;
+   rd.append(hint,iframe);
+  }
+ }catch(err){
+  rd.innerHTML='<div class="err">File kholne mein masla aya: '+esc(err.message)+'</div>';
+ }
+}
+
 async function fileUI(d,f){
  const key=d.k+'|'+d.n;
  let rec=null;
@@ -242,49 +352,22 @@ async function fileUI(d,f){
  const rd=document.createElement('div');
 
  if(rec){
-  const blob=rec instanceof Blob?rec:(rec.blob||null);
-  const fileName=(rec.name||(blob&&blob.name)||'book');
-  const mime=(rec.type||(blob&&blob.type)||'');
+  const fileName=(rec.name||(rec.blob&&rec.blob.name)||'book');
+  const mime=(rec.type||(rec.blob&&rec.blob.type)||'');
   const isText=typeof rec.textContent==='string'||mime.startsWith('text/')||/\.txt$/i.test(fileName);
-  const isPdf=mime==='application/pdf'||/\.pdf$/i.test(fileName);
 
   info.textContent='Mehfooz file: '+fileName+(rec.storageVia?' ('+rec.storageVia+')':'');
+
+  const scriptSel=document.createElement('select');
+  scriptSel.title='Matan ki zubaan';
+  scriptSel.innerHTML='<option value="orig">Asli matan</option><option value="roman">Roman Urdu</option><option value="urdu">Urdu (اردو)</option>';
+  if(!isText)scriptSel.hidden=true;
+
   const bt=document.createElement('button');bt.type='button';bt.className='go';bt.textContent='Offline parhein';
-  bt.onclick=async()=>{
-   if(typeof rec.textContent==='string'){
-    const pre=document.createElement('pre');pre.className='rd';pre.textContent=rec.textContent;
-    rd.replaceChildren(pre);
-    return;
-   }
-   if(!blob){
-    rd.innerHTML='<div class="err">File ka data maujood nahi mila. Dobara jodein.</div>';
-    return;
-   }
-   if(isText){
-    try{
-     const t=await blob.text();
-     const pre=document.createElement('pre');pre.className='rd';pre.textContent=t;
-     rd.replaceChildren(pre);
-    }catch(err){rd.innerHTML='<div class="err">TXT file parhne mein masla aya: '+esc(err.message)+'</div>'}
-   }else{
-    try{
-     const url=setObjUrl(blob);
-     const link=document.createElement('a');
-     link.className='lk';link.target='_blank';link.rel='noopener noreferrer';link.href=url;
-     link.textContent='Naye tab mein kholein / Download karein';
-     rd.replaceChildren(link);
-     if(isPdf){
-      const hint=document.createElement('div');hint.className='sub';hint.style.margin='8px 0 0';
-      hint.textContent='Agar neeche viewer mein PDF na dikhe to upar wale link se kholein.';
-      const iframe=document.createElement('iframe');
-      iframe.className='pdf-frame';
-      iframe.src=url;
-      rd.append(hint,iframe);
-     }
-    }catch(err){
-     rd.innerHTML='<div class="err">File kholne mein masla aya: '+esc(err.message)+'</div>';
-    }
-   }
+  bt.onclick=()=>renderBookReader(rec, rd, scriptSel.value);
+
+  scriptSel.onchange=()=>{
+   if(rd.firstChild)renderBookReader(rec, rd, scriptSel.value);
   };
 
   const dl=document.createElement('button');dl.type='button';dl.textContent='File hataein';
@@ -294,16 +377,18 @@ async function fileUI(d,f){
    fileUI(d,f);
   };
 
-  const row=document.createElement('div');row.className='chips';row.append(bt,dl);
+  const row=document.createElement('div');row.className='chips';row.append(bt,scriptSel,dl);
   f.append(info,row,rd);
+  // Automatically open reader when book record exists
+  renderBookReader(rec, rd, scriptSel.value);
  }else{
-  info.textContent='Offline parhne ke liye is kitab ki PDF ya TXT file (jo aap ne khud download ki ho) yahan jodein.';
+  info.textContent='Offline parhne ke liye is kitab ki PDF ya TXT file jodein ya sample note se test karein.';
   const lb=document.createElement('label');lb.className='lk';lb.textContent='Apni file jodein (PDF/TXT)';
   const inp=document.createElement('input');inp.type='file';inp.accept='.pdf,.txt,application/pdf,text/plain';inp.hidden=true;
 
-  const sampleBtn=document.createElement('button');sampleBtn.type='button';sampleBtn.textContent='Sample TXT note jodein';
+  const sampleBtn=document.createElement('button');sampleBtn.type='button';sampleBtn.textContent='Sample kitab jodein';
   sampleBtn.onclick=async()=>{
-   const sampleText=d.n+'\nMusannif: '+(d.a||'Unknown')+'\nMaslak: '+d.m+'\n\nYeh aik namoona (sample) offline note hai jo aapke browser/device mein mehfooz kiya gaya hai taake aap offline reader ka test kar sakein.';
+   const sampleText=d.n+'\nMusannif: '+(d.a||'Unknown')+'\nMaslak: '+d.m+'\n\nBismillah-ir-Rahman-ir-Rahim\nYeh kitab ka aik namoona matan hai. Aap upar drop-down se isay Roman Urdu ya Urdu mein tabdeel kar ke parh sakte hain.';
    const via=await saveBookRecord(key,{name:d.n.replace(/\s+/g,'_')+'_sample.txt',type:'text/plain',textContent:sampleText});
    const loaded=await getBookRecord(key);
    if(loaded){loaded.storageVia=via}
@@ -319,7 +404,7 @@ async function fileUI(d,f){
     const mime=fl.type||(/\.pdf$/i.test(fl.name)?'application/pdf':'text/plain');
     const safeBlob=new Blob([buf],{type:mime});
     const record={blob:safeBlob,name:fl.name,type:mime};
-    if(isTxt && fl.size < 1500000){
+    if(isTxt && fl.size < 2000000){
      record.textContent=await safeBlob.text();
     }
     const via=await saveBookRecord(key,record);
@@ -370,7 +455,7 @@ function setApiKey(k){
 function refreshKeyStatus(){
  const k=getApiKey();
  $('apiKeyInput').value=k;
- $('keyStatus').textContent=k?'Gemini API Key save hai.':'Koi API key save nahi hai (Claude ke bahar chalane ke liye Gemini API key zaroori hai).';
+ $('keyStatus').textContent=k?'Gemini API Key save hai.':'Koi API key save nahi hai (Gemini API key zaroori hai).';
 }
 refreshKeyStatus();
 
@@ -378,12 +463,41 @@ $('toggleKey').onclick=()=>{$('keyBox').hidden=!$('keyBox').hidden;refreshKeySta
 $('saveKey').onclick=()=>{setApiKey($('apiKeyInput').value);refreshKeyStatus()};
 $('clearKey').onclick=()=>{setApiKey('');refreshKeyStatus()};
 
+/* Photo handling */
+let pendingPhoto=null;
+$('photoInput').onchange=()=>{
+ const fl=$('photoInput').files&&$('photoInput').files[0];
+ if(!fl)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  const dataUrl=String(reader.result||'');
+  const commaIdx=dataUrl.indexOf(',');
+  const base64=commaIdx>=0?dataUrl.slice(commaIdx+1):'';
+  pendingPhoto={name:fl.name,mimeType:fl.type||'image/jpeg',base64,dataUrl};
+  $('imgThumb').src=dataUrl;
+  $('imgName').textContent=fl.name;
+  $('imgPreviewBox').hidden=false;
+ };
+ reader.readAsDataURL(fl);
+};
+$('removeImg').onclick=()=>{
+ pendingPhoto=null;
+ $('photoInput').value='';
+ $('imgPreviewBox').hidden=true;
+};
+
 async function callGeminiDirect(apiKey, systemPrompt, historyMsgs, onStream){
- const contents=historyMsgs.map((m,idx)=>({
-  role:m.role==='assistant'?'model':'user',
-  parts:[{text:idx===0?systemPrompt+'\n\nSawal: '+m.content:m.content}]
- }));
- const models=['gemini-3.5-flash-lite','gemini-2.5-flash-lite'];
+ const contents=historyMsgs.map((m,idx)=>{
+  const parts=[];
+  if(m.image && m.image.base64){
+   parts.push({inlineData:{mimeType:m.image.mimeType,data:m.image.base64}});
+  }
+  const textBody=m.content||(m.image?'Is photo ko dekh kar iska matlab/jawab wazeh karein.':'');
+  parts.push({text:idx===0?(systemPrompt+'\n\nSawal: '+textBody):textBody});
+  return {role:m.role==='assistant'?'model':'user',parts};
+ });
+
+ const models=['gemini-3.5-flash-lite','gemini-3.5-flash'];
  let lastErr=null;
 
  for(const modelName of models){
@@ -406,42 +520,87 @@ async function callGeminiDirect(apiKey, systemPrompt, historyMsgs, onStream){
 }
 
 const H=[];let busy=false;
-const SYS=m=>"Tum aik Islami ilm ke madadgar ho. Jawab usi zubaan aur andaaz mein do jis mein sawal poochha gaya (Urdu/Roman Urdu/English). Sawal poochne wale ka maslak: "+m+". Is maslak ki mustanad kutub aur usool ke mutabiq jawab do. Hawalay is tarah do: Quran (surah naam aur ayat number), Hadees (kitab ka naam, hadees number ya kitab/bab, aur jahan maloom ho hadees ka darja/rae), Fiqh/Aqeedah ki kitab (kitab ka naam, musannif, bab ya kitab ka hissa), aur ulama ki rae. Safha number KABHI andaza se ya khud se mat likho kyunke editions mein farq hota hai; agar yaqeen na ho to sirf bab/kitab likho aur kaho ke safha apni edition mein dekh len. Koi hawala ya hadees mashkook ho ya yaad na ho to saaf bata do, kabhi gharh kar mat likho. Agar ulama ka ikhtilaf ho to mukhtasar bayan karo bina kisi firqe ki tauheen ke. Zaati ya nazuk masail mein ahl-e-ilm se rujoo ka mashwara do. Jawab saaf aur mukhtasar rakho.";
-function addM(c,t){const d=document.createElement('div');d.className='m '+c;d.textContent=t;$('msgs').appendChild(d);return d}
+const SYS=(m,lang)=>"Tum aik Islami ilm ke madadgar ho. Jawab hamesha is zubaan mein do: "+lang+". Sawal poochne wale ka maslak: "+m+". Is maslak ki mustanad kutub aur usool ke mutabiq jawab do. Hawalay is tarah do: Quran (surah naam aur ayat number), Hadees (kitab ka naam, hadees number ya kitab/bab, aur jahan maloom ho hadees ka darja/rae), Fiqh/Aqeedah ki kitab (kitab ka naam, musannif, bab ya kitab ka hissa), aur ulama ki rae. Safha number KABHI andaza se ya khud se mat likho kyunke editions mein farq hota hai; agar yaqeen na ho to sirf bab/kitab likho aur kaho ke safha apni edition mein dekh len. Koi hawala ya hadees mashkook ho ya yaad na ho to saaf bata do, kabhi gharh kar mat likho. Agar ulama ka ikhtilaf ho to mukhtasar bayan karo bina kisi firqe ki tauheen ke. Zaati ya nazuk masail mein ahl-e-ilm se rujoo ka mashwara do. Jawab saaf aur mukhtasar rakho.";
+
+function addUserMsg(text, photo){
+ const wrap=document.createElement('div');wrap.className='m-wrap';
+ const d=document.createElement('div');d.className='m u';
+ d.textContent=text||(photo?'[Photo bheji gayi]':'');
+ if(photo&&photo.dataUrl){
+  const im=document.createElement('img');im.className='m-img';im.src=photo.dataUrl;im.alt=photo.name||'photo';
+  d.appendChild(im);
+ }
+ wrap.appendChild(d);
+ $('msgs').appendChild(wrap);
+ return wrap;
+}
+
+function addAiMsg(initialText){
+ const wrap=document.createElement('div');wrap.className='m-wrap';
+ const d=document.createElement('div');d.className='m a';d.textContent=initialText;
+ const tools=document.createElement('div');tools.className='m-tools';
+
+ const trSel=document.createElement('select');
+ trSel.innerHTML='<option value="Roman Urdu">Roman Urdu</option><option value="Urdu (اردو)">Urdu (اردو)</option><option value="English">English</option><option value="Arabic (العربية)">Arabic</option>';
+ const trBtn=document.createElement('button');trBtn.type='button';trBtn.className='sm';trBtn.textContent='Translate';
+
+ trBtn.onclick=async()=>{
+  const apiKey=getApiKey();
+  if(!apiKey){$('keyBox').hidden=false;return}
+  const srcText=d.textContent.trim();
+  if(!srcText||srcText==='...')return;
+  trBtn.disabled=true;
+  const prev=trBtn.textContent;
+  trBtn.textContent='Translating...';
+  try{
+   const res=await callGeminiDirect(apiKey,'Tum aik mohtaat mutarjim ho. Neeche diye gaye matan ka mafhoom aur hawale barqarar rakhte hue sirf '+trSel.value+' mein tarjuma karo, koi izafi baat na likho.',[{role:'user',content:srcText}]);
+   d.textContent=res.text;
+  }catch(e){
+   d.textContent+='\n\n[Translate error: '+e.message+']';
+  }
+  trBtn.textContent=prev;
+  trBtn.disabled=false;
+ };
+
+ tools.append(trSel,trBtn);
+ wrap.append(d,tools);
+ $('msgs').appendChild(wrap);
+ return {d,tools};
+}
 
 async function ask(){
- const q=$('q').value.trim();if(!q||busy)return;
- const claudeSample=(window.claude&&typeof claude.use==='function')?await claude.use('sample').catch(()=>null):null;
+ const q=$('q').value.trim();
+ if((!q && !pendingPhoto)||busy)return;
  const apiKey=getApiKey();
-
- if(!claudeSample && !apiKey){
+ if(!apiKey){
   $('keyBox').hidden=false;
-  addM('a','AI abhi shuru nahi ho saka. Claude ke bahar browser mein AI chalane ke liye upar "API Key" box khol kar apni Gemini API Key save karein.');
+  const errWrap=addAiMsg('AI abhi shuru nahi ho saka. Upar "API Key" box mein apni Gemini API Key save karein.');
+  errWrap.tools.hidden=true;
   return;
  }
 
- busy=true;$('send').disabled=true;$('q').value='';
- H.push({role:'user',content:q});addM('u',q);
- const m=$('mz').value==='all'?'tamam maslak (har maslak ka mauqif alag alag batao)':L[$('mz').value].n;
- const ms=H.slice(-7).map(x=>({role:x.role,content:x.content}));
- while(ms.length && ms[0].role!=='user')ms.shift();
- const firstContent=ms[0].content;
- ms[0]={role:'user',content:SYS(m)+"\n\nSawal: "+firstContent};
+ busy=true;$('send').disabled=true;
+ const photoToSend=pendingPhoto?{...pendingPhoto}:null;
+ $('q').value='';
+ $('removeImg').click();
 
- const a=addM('a','...');
+ const userEntry={role:'user',content:q};
+ if(photoToSend)userEntry.image=photoToSend;
+ H.push(userEntry);
+ addUserMsg(q,photoToSend);
+
+ const m=$('mz').value==='all'?'tamam maslak (har maslak ka mauqif alag alag batao)':L[$('mz').value].n;
+ const lang=$('langSel').value;
+ const cleanHistory=H.slice(-6).map(x=>({role:x.role,content:x.content,image:x.image}));
+ while(cleanHistory.length && cleanHistory[0].role!=='user')cleanHistory.shift();
+
+ const aiBox=addAiMsg('...');
  try{
-  let r;
-  if(claudeSample){
-   r=await claudeSample(ms,{cache:false,onText:({text})=>{a.textContent=text}});
-  }else{
-   const cleanHistory=H.slice(-7).map(x=>({role:x.role,content:x.content}));
-   while(cleanHistory.length && cleanHistory[0].role!=='user')cleanHistory.shift();
-   r=await callGeminiDirect(apiKey,SYS(m),cleanHistory,({text})=>{a.textContent=text});
-  }
-  a.textContent=r.text;
+  const r=await callGeminiDirect(apiKey,SYS(m,lang),cleanHistory,({text})=>{aiBox.d.textContent=text});
+  aiBox.d.textContent=r.text;
   H.push({role:'assistant',content:r.text});
  }catch(e){
-  a.textContent=e&&e.code==='rate_limited'?'Thori der baad dobara koshish karein.':'Jawab nahi aa saka ('+((e&&(e.code||e.message))||'unknown')+'). Dobara koshish karein.';
+  aiBox.d.textContent='Jawab nahi aa saka ('+((e&&(e.code||e.message))||'unknown')+'). Dobara koshish karein.';
   H.pop();
  }
  busy=false;$('send').disabled=false;
