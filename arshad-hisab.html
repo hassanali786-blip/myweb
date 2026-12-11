@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="ur">
 <head>
 <meta charset="utf-8">
@@ -37,6 +37,8 @@ tfoot td{font-weight:700;background:var(--ac2)}
 .warn{color:var(--rd)}
 .mu{color:var(--mu);font-size:13px}
 textarea{width:100%;min-height:90px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);padding:8px;font:12px monospace}
+a{color:var(--ac);font-weight:600;cursor:pointer;text-decoration:underline}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}.sum div{background:var(--ac2);border-radius:8px;padding:8px;text-align:center}.sum b{display:block;font-size:17px}.sum span{font-size:12px;color:var(--mu)}
 </style>
 </head>
 <body>
@@ -54,17 +56,17 @@ function esc(t){var d=document.createElement('div');d.textContent=t;return d.inn
 function money(n){return Number(n).toLocaleString('en-US')}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
 function ename(id){var e=S.emps.filter(function(x){return x.id===id})[0];return e?e.name:'(hata diya)'}
-var TABS=[['hazri','Hazri'],['kharcha','Canteen / Advance'],['hisab','15 Din Hisab'],['staff','Employees']];
+var TABS=[['hazri','Hazri'],['canteen','Canteen'],['advance','Advance'],['hisab','15 Din Hisab'],['staff','Employees']];
 function nav(){document.getElementById('nav').innerHTML=TABS.map(function(t){return '<button class="'+(tab===t[0]?'on':'')+'" onclick="go(\''+t[0]+'\')">'+t[1]+'</button>'}).join('')}
 function go(t){tab=t;render()}
-function render(){nav();var a=document.getElementById('app');a.innerHTML=({hazri:vHazri,kharcha:vKharcha,hisab:vHisab,staff:vStaff})[tab]()}
+function render(){nav();var a=document.getElementById('app');a.innerHTML=({hazri:vHazri,canteen:function(){return vKharcha('canteen')},advance:function(){return vKharcha('advance')},hisab:vHisab,staff:vStaff,profile:vProfile})[tab]()}
 
 function vStaff(){
  var h='<div class="card"><h2>Naya Employee</h2><label>Naam</label><input id="en" placeholder="Employee ka naam"><button class="btn" onclick="addEmp()">Add Karein</button></div>';
  h+='<div class="card"><h2>Rate</h2><label>Ek shift ki ujrat (Rs)</label><input id="rt" type="number" value="'+S.rate+'" onchange="S.rate=+this.value||0;save()"><p class="mu">Rate badalne se purane hisab bhi naye rate par ban jayenge.</p></div>';
  h+='<div class="card"><h2>Tamam Employees ('+S.emps.length+')</h2>';
  if(!S.emps.length)h+='<p class="mu">Abhi koi employee nahi.</p>';
- S.emps.forEach(function(e,i){h+='<div class="row" style="align-items:center;border-bottom:1px solid var(--bd);padding:4px 0"><div>'+(i+1)+'. '+esc(e.name)+'</div><div style="flex:0 0 70px;text-align:right"><button class="btn r" onclick="delEmp(\''+e.id+'\')">Hatayein</button></div></div>'});
+ S.emps.forEach(function(e,i){h+='<div class="row" style="align-items:center;border-bottom:1px solid var(--bd);padding:4px 0"><div>'+(i+1)+'. <a onclick="prof(\''+e.id+'\')">'+esc(e.name)+'</a></div><div style="flex:0 0 70px;text-align:right"><button class="btn r" onclick="delEmp(\''+e.id+'\')">Hatayein</button></div></div>'});
  h+='</div><div class="card"><h2>Backup</h2><p class="mu">Data sirf is browser me mehfooz hai. Backup text copy kar ke kahin rakh lein, aur wapas lane ke liye yahan paste kar ke Restore dabayein.</p><textarea id="bk"></textarea><div class="row"><button class="btn g" onclick="mkBk()">Backup Banayein</button><button class="btn" onclick="rsBk()">Restore Karein</button></div></div>';
  return h}
 function addEmp(){var v=document.getElementById('en').value.trim();if(!v)return;S.emps.push({id:uid(),name:v});save();render()}
@@ -87,7 +89,30 @@ function vHazri(){
  return h+'</tbody></table></div>'}
 function mark(id,s,v){var d=S.hd;S.att[d]=S.att[d]||{};S.att[d][id]=S.att[d][id]||{};S.att[d][id][s]=v?1:0;save();render()}
 
-function vKharcha(){
+function opts(){return S.emps.map(function(e){return '<option value="'+e.id+'">'+esc(e.name)+'</option>'}).join('')}
+function vKharcha(T){
+ var A=T==='advance',h='<div class="card"><h2>'+(A?'Advance (zaroorat par paise liye)':'Canteen Kharcha')+'</h2><label>Employee</label><select id="xe">'+opts()+'</select><div class="row"><div><label>Raqam (Rs)</label><input id="xa" type="number" inputmode="numeric"></div><div><label>Tareekh</label><input id="xd" type="date" value="'+today()+'"></div></div><label>'+(A?'Wajah / Zaroorat':'Note (optional)')+'</label><input id="xn"><button class="btn" onclick="addX(\''+T+'\',\'x\')">Save Karein</button></div>';
+ var l=S.exp.filter(function(x){return x.type===T}).sort(function(a,b){return a.date<b.date?1:-1}),tot=0;
+ h+='<div class="card w"><h2>'+(A?'Tamam Advance':'Tamam Canteen')+'</h2><table><thead><tr><th>Tareekh</th><th>Naam</th><th class="n">Raqam</th><th>'+(A?'Wajah':'Note')+'</th><th></th></tr></thead><tbody>';
+ if(!l.length)h+='<tr><td colspan="5" class="mu">Koi entry nahi.</td></tr>';
+ l.forEach(function(x){tot+=x.amt;h+='<tr><td>'+x.date+'</td><td><a onclick="prof(\''+x.emp+'\')">'+esc(ename(x.emp))+'</a></td><td class="n">'+money(x.amt)+'</td><td>'+esc(x.note||'')+'</td><td><button class="btn r" onclick="delExp(\''+x.id+'\')">X</button></td></tr>'});
+ return h+'</tbody><tfoot><tr><td></td><td>Total</td><td class="n">'+money(tot)+'</td><td></td><td></td></tr></tfoot></table></div>'}
+function addX(T,f){var e=f==='x'?document.getElementById('xe').value:S.pid,a=+document.getElementById(f+'a').value;if(!e||!a||a<=0){alert_('Raqam darj karein');return}S.exp.push({id:uid(),emp:e,type:T,amt:a,date:document.getElementById(f+'d').value||today(),note:document.getElementById(f+'n').value.trim()});save();render()}
+function prof(id){S.pid=id;tab='profile';save();render();window.scrollTo(0,0)}
+function vProfile(){
+ var p=S.emps.filter(function(x){return x.id===S.pid})[0];
+ if(!p)return '<div class="card">Employee nahi mila.</div>';
+ var s=S.start,e=addDays(s,14),rows='',d=0,n=0;
+ for(var k=0;k<15;k++){var dt=addDays(s,k),at=(S.att[dt]||{})[p.id]||{};d+=at.d?1:0;n+=at.n?1:0;rows+='<tr><td>'+dt+'</td><td>'+(at.d?'Haan':'-')+'</td><td>'+(at.n?'Haan':'-')+'</td><td class="n">'+money(((at.d?1:0)+(at.n?1:0))*S.rate)+'</td></tr>'}
+ var g=(d+n)*S.rate;
+ function lst(t){var l=S.exp.filter(function(x){return x.emp===p.id&&x.type===t&&x.date>=s&&x.date<=e}).sort(function(a,b){return a.date<b.date?-1:1}),tot=0,r='';l.forEach(function(x){tot+=x.amt;r+='<tr><td>'+x.date+'</td><td class="n">'+money(x.amt)+'</td><td>'+esc(x.note||'')+'</td><td><button class="btn r" onclick="delExp(\''+x.id+'\')">X</button></td></tr>'});if(!l.length)r='<tr><td colspan="4" class="mu">Koi entry nahi.</td></tr>';return{tot:tot,r:r}}
+ var c=lst('canteen'),a=lst('advance'),b=g-c.tot-a.tot;
+ var h='<div class="card"><button class="btn g" style="margin:0 0 8px" onclick="go(\'staff\')">&larr; Wapas</button><h2 style="font-size:19px">'+esc(p.name)+'</h2><div class="row"><div><label>Shuru Tareekh</label><input type="date" value="'+s+'" onchange="S.start=this.value;save();render()"></div><div><label>Akhri (15 din)</label><input value="'+e+'" disabled></div></div><div class="row"><button class="btn g" onclick="S.start=addDays(S.start,-15);save();render()">Pichle 15 din</button><button class="btn g" onclick="S.start=addDays(S.start,15);save();render()">Agle 15 din</button></div></div>';
+ h+='<div class="card"><h2>Hisab</h2><div class="sum"><div><b>'+d+'</b><span>Din shift</span></div><div><b>'+n+'</b><span>Raat shift</span></div><div><b>'+(d+n)+'</b><span>Kul hazri</span></div><div><b>'+money(g)+'</b><span>Kul tankha</span></div><div><b>'+money(c.tot)+'</b><span>Canteen</span></div><div><b>'+money(a.tot)+'</b><span>Advance</span></div><div><b class="'+(b<0?'warn':'')+'">'+money(b)+'</b><span>Baqi raqam</span></div></div></div>';
+ h+='<div class="card w"><h2>Roz ki Hazri</h2><table><thead><tr><th>Tareekh</th><th>Din</th><th>Raat</th><th class="n">Ujrat</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+ [['canteen','Canteen Kharcha',c,'Note'],['advance','Advance (zaroorat par paise)',a,'Wajah']].forEach(function(z){var f=z[0]==='advance'?'pv':'pc';h+='<div class="card w"><h2>'+z[1]+'</h2><table><thead><tr><th>Tareekh</th><th class="n">Raqam</th><th>'+z[3]+'</th><th></th></tr></thead><tbody>'+z[2].r+'</tbody><tfoot><tr><td>Total</td><td class="n">'+money(z[2].tot)+'</td><td></td><td></td></tr></tfoot></table><div class="row"><div><label>Raqam</label><input id="'+f+'a" type="number" inputmode="numeric"></div><div><label>Tareekh</label><input id="'+f+'d" type="date" value="'+today()+'"></div><div><label>'+z[3]+'</label><input id="'+f+'n"></div></div><button class="btn" onclick="addX(\''+z[0]+'\',\''+f+'\')">Is employee ke liye Save</button></div>'});
+ return h}
+function vKharchaOld(){
  var h='<div class="card"><h2>Canteen ya Advance Likhein</h2><label>Employee</label><select id="xe">'+S.emps.map(function(e){return '<option value="'+e.id+'">'+esc(e.name)+'</option>'}).join('')+'</select><div class="row"><div><label>Qisam</label><select id="xt"><option value="canteen">Canteen Kharcha</option><option value="advance">Advance</option></select></div><div><label>Raqam (Rs)</label><input id="xa" type="number" inputmode="numeric"></div><div><label>Tareekh</label><input id="xd" type="date" value="'+today()+'"></div></div><label>Note (optional)</label><input id="xn"><button class="btn" onclick="addExp()">Save Karein</button></div>';
  h+='<div class="card w"><h2>Tamam Entries</h2><table><thead><tr><th>Tareekh</th><th>Naam</th><th>Qisam</th><th class="n">Raqam</th><th>Note</th><th></th></tr></thead><tbody>';
  var l=S.exp.slice().sort(function(a,b){return a.date<b.date?1:-1});
@@ -108,7 +133,7 @@ function vHisab(){
   S.exp.forEach(function(x){if(x.emp===p.id&&x.date>=s&&x.date<=e){if(x.type==='advance')a+=x.amt;else c+=x.amt}});
   var g=(d+n)*S.rate,b=g-c-a;
   T.d+=d;T.n+=n;T.g+=g;T.c+=c;T.a+=a;T.b+=b;
-  h+='<tr><td>'+(i+1)+'</td><td>'+esc(p.name)+'</td><td class="n">'+d+'</td><td class="n">'+n+'</td><td class="n">'+(d+n)+'</td><td class="n">'+money(g)+'</td><td class="n">'+money(c)+'</td><td class="n">'+money(a)+'</td><td class="n '+(b<0?'warn':'')+'"><b>'+money(b)+'</b></td></tr>'});
+  h+='<tr><td>'+(i+1)+'</td><td><a onclick="prof(\''+p.id+'\')">'+esc(p.name)+'</a></td><td class="n">'+d+'</td><td class="n">'+n+'</td><td class="n">'+(d+n)+'</td><td class="n">'+money(g)+'</td><td class="n">'+money(c)+'</td><td class="n">'+money(a)+'</td><td class="n '+(b<0?'warn':'')+'"><b>'+money(b)+'</b></td></tr>'});
  h+='</tbody><tfoot><tr><td></td><td>Total</td><td class="n">'+T.d+'</td><td class="n">'+T.n+'</td><td class="n">'+(T.d+T.n)+'</td><td class="n">'+money(T.g)+'</td><td class="n">'+money(T.c)+'</td><td class="n">'+money(T.a)+'</td><td class="n">'+money(T.b)+'</td></tr></tfoot></table></div>';
  h+='<p class="mu">Baqi = Kul Tankha - Canteen - Advance. Rate: Rs '+money(S.rate)+' per shift. Agar Baqi minus (surkh) ho to employee ne tankha se zyada le liya hai.</p>';
  return h}
