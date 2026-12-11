@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<title>Mera Vault - Offline Media & Document Safe</title>
+<style>
+:root {
+  --bg: #0f172a;
+  --surface: #1e293b;
+  --surface2: #334155;
+  --text: #f8fafc;
+  --muted: #94a3b8;
+  --accent: #10b981;
+  --accent-hover: #059669;
+  --danger: #ef4444;
+  --border: #334155;
+  --radius: 14px;
+}
+[data-theme="light"] {
+  --bg: #f1f5f9;
+  --surface: #ffffff;
+  --surface2: #e2e8f0;
+  --text: #0f172a;
+  --muted: #64748b;
+  --accent: #0d9488;
+  --accent-hover: #0f766e;
+  --danger: #dc2626;
+  --border: #cbd5e1;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  padding-bottom: 90px;
+}
+header {
+  position: sticky; top: 0; z-index: 20;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 16px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand-icon {
+  width: 38px; height: 38px; border-radius: 10px;
+  background: var(--accent); color: #fff;
+  display: grid; place-items: center; font-weight: bold; font-size: 18px;
+}
+.brand h1 { font-size: 18px; line-height: 1.2; }
+.brand p { font-size: 12px; color: var(--muted); }
+.icon-btn {
+  background: var(--surface2); color: var(--text); border: none;
+  padding: 8px 12px; border-radius: 10px; cursor: pointer; font-size: 13px; font-weight: 600;
+}
+.icon-btn:active { transform: scale(0.97); }
+.container { max-width: 960px; margin: 0 auto; padding: 14px; }
+
+/* Storage Banner */
+.stats-bar {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 12px 14px; margin-bottom: 14px;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+}
+.stat-group { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; }
+.stat-item b { color: var(--accent); font-size: 15px; }
+
+/* Controls & Search */
+.controls { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+.search-box {
+  flex: 1; min-width: 200px; background: var(--surface); border: 1px solid var(--border);
+  color: var(--text); padding: 10px 14px; border-radius: 12px; font-size: 14px;
+}
+select.filter-select {
+  background: var(--surface); border: 1px solid var(--border);
+  color: var(--text); padding: 10px 12px; border-radius: 12px; font-size: 14px;
+}
+
+/* Tabs */
+.tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab {
+  white-space: nowrap; padding: 8px 14px; border-radius: 20px;
+  background: var(--surface); border: 1px solid var(--border);
+  color: var(--muted); font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+/* Folder Bar */
+.folder-bar { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 12px; align-items: center; }
+.folder-chip {
+  white-space: nowrap; padding: 6px 12px; border-radius: 10px;
+  background: var(--surface2); color: var(--text); font-size: 12px; border: 1px solid transparent; cursor: pointer;
+}
+.folder-chip.active { border-color: var(--accent); color: var(--accent); font-weight: 700; }
+
+/* Grid */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+  gap: 12px;
+}
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); overflow: hidden;
+  display: flex; flex-direction: column; transition: transform 0.15s;
+}
+.card:hover { border-color: var(--accent); }
+.thumb {
+  height: 130px; background: #090d16; position: relative;
+  display: flex; align-items: center; justify-content: center; cursor: pointer; overflow: hidden;
+}
+.thumb img, .thumb video { width: 100%; height: 100%; object-fit: cover; }
+.badge-type {
+  position: absolute; top: 6px; left: 6px;
+  background: rgba(15, 23, 42, 0.8); color: #fff;
+  font-size: 10px; padding: 2px 7px; border-radius: 6px; text-transform: uppercase;
+}
+.fav-btn {
+  position: absolute; top: 6px; right: 6px;
+  background: rgba(15, 23, 42, 0.75); border: none; color: #fff;
+  width: 28px; height: 28px; border-radius: 50%; cursor: pointer; font-size: 14px;
+}
+.fav-btn.is-fav { color: #facc15; }
+.play-overlay {
+  position: absolute; width: 40px; height: 40px; border-radius: 50%;
+  background: rgba(16, 185, 129, 0.9); color: #fff;
+  display: grid; place-items: center; font-size: 16px; pointer-events: none;
+}
+.doc-icon { font-size: 38px; }
+.card-body { padding: 10px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+.card-title {
+  font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  margin-bottom: 4px;
+}
+.card-meta { font-size: 11px; color: var(--muted); margin-bottom: 8px; }
+.card-actions { display: flex; gap: 4px; }
+.card-actions button {
+  flex: 1; padding: 6px 4px; font-size: 11px; border-radius: 8px;
+  border: 1px solid var(--border); background: var(--surface2); color: var(--text); cursor: pointer;
+}
+.card-actions button.export-btn { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600; }
+.card-actions button.del-btn { color: var(--danger); }
+
+/* Floating Add Bar */
+.fab-bar {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 25;
+  background: var(--surface); border-top: 1px solid var(--border);
+  padding: 10px 14px; display: flex; justify-content: center; gap: 8px; flex-wrap: wrap;
+}
+.fab-btn {
+  background: var(--accent); color: #fff; border: none;
+  padding: 10px 16px; border-radius: 12px; font-size: 13px; font-weight: 700;
+  cursor: pointer; display: flex; align-items: center; gap: 6px;
+}
+.fab-btn.secondary { background: var(--surface2); color: var(--text); }
+
+/* Modals */
+.modal {
+  position: fixed; inset: 0; z-index: 50;
+  background: rgba(0,0,0,0.88);
+  display: none; flex-direction: column;
+}
+.modal.open { display: flex; }
+.modal-head {
+  padding: 12px 16px; background: #0f172a; color: #fff;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}
+.modal-body {
+  flex: 1; display: flex; align-items: center; justify-content: center;
+  overflow: auto; padding: 12px; position: relative;
+}
+.modal-body video, .modal-body img { max-width: 100%; max-height: 80vh; border-radius: 8px; }
+.modal-body iframe { width: 100%; height: 80vh; border: none; background: #fff; border-radius: 8px; }
+.modal-body pre {
+  width: 100%; max-width: 800px; max-height: 80vh; overflow: auto;
+  background: var(--surface); color: var(--text); padding: 16px; border-radius: 10px;
+  white-space: pre-wrap; font-family: inherit; font-size: 14px; line-height: 1.6;
+}
+.modal-foot {
+  padding: 10px 16px; background: #0f172a; color: #fff;
+  display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;
+}
+
+/* Lock Screen */
+#lockScreen {
+  position: fixed; inset: 0; z-index: 100; background: var(--bg);
+  display: none; flex-direction: column; align-items: center; justify-content: center; padding: 20px; text-align: center;
+}
+#lockScreen.active { display: flex; }
+.pin-input {
+  font-size: 24px; letter-spacing: 8px; text-align: center; width: 180px;
+  padding: 12px; margin: 16px 0; border-radius: 12px; border: 2px solid var(--accent);
+  background: var(--surface); color: var(--text);
+}
+
+/* Empty & Progress */
+.empty { text-align: center; padding: 50px 20px; color: var(--muted); }
+.toast {
+  position: fixed; top: 70px; left: 50%; transform: translateX(-50%);
+  background: var(--accent); color: #fff; padding: 10px 18px; border-radius: 20px;
+  font-size: 13px; font-weight: 600; z-index: 90; display: none; box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+}
+</style>
+</head>
+<body>
+
+<!-- Lock Screen -->
+<div id="lockScreen">
+  <div style="font-size:48px;margin-bottom:10px;">🔒</div>
+  <h2>Mera Vault Locked Hai</h2>
+  <p style="color:var(--muted);font-size:14px;margin-top:4px;">Apna 4-hindso ka PIN code darj karein</p>
+  <input type="password" id="unlockPinInput" class="pin-input" maxlength="4" inputmode="numeric" placeholder="••••">
+  <button class="fab-btn" onclick="verifyPin()">Unlock Karein</button>
+  <p id="pinError" style="color:var(--danger);font-size:13px;margin-top:10px;"></p>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<header>
+  <div class="brand">
+    <div class="brand-icon">V</div>
+    <div>
+      <h1>Mera Offline Vault</h1>
+      <p>Gallery Transfer, Media Player & Safe</p>
+    </div>
+  </div>
+  <div style="display:flex;gap:6px;">
+    <button class="icon-btn" onclick="openPinSettings()" title="PIN Lock">🔒 PIN</button>
+    <button class="icon-btn" onclick="toggleTheme()" title="Theme Badlein">🌓</button>
+  </div>
+</header>
+
+<div class="container">
+  <!-- Stats -->
+  <div class="stats-bar">
+    <div class="stat-group">
+      <div class="stat-item">Kul Files: <b id="statCount">0</b></div>
+      <div class="stat-item">Videos: <b id="statVid">0</b></div>
+      <div class="stat-item">Photos: <b id="statImg">0</b></div>
+      <div class="stat-item">Docs/Audio: <b id="statDoc">0</b></div>
+      <div class="stat-item">Jagah: <b id="statSize">0 MB</b></div>
+    </div>
+    <button class="icon-btn" onclick="createNewFolder()">+ Naya Folder</button>
+  </div>
+
+  <!-- Search & Sort -->
+  <div class="controls">
+    <input type="text" id="searchInput" class="search-box" placeholder="File ka naam talaash karein..." oninput="renderGrid()">
+    <select id="sortSelect" class="filter-select" onchange="renderGrid()">
+      <option value="newest">Nayi Pehle</option>
+      <option value="oldest">Purani Pehle</option>
+      <option value="name">Naam (A-Z)</option>
+      <option value="largest">Size (Bari Pehle)</option>
+    </select>
+  </div>
+
+  <!-- Category Tabs -->
+  <div class="tabs" id="catTabs">
+    <button class="tab active" data-cat="all" onclick="setCategory('all', this)">Sab Files</button>
+    <button class="tab" data-cat="video" onclick="setCategory('video', this)">🎬 Movies & Videos</button>
+    <button class="tab" data-cat="image" onclick="setCategory('image', this)">🖼️ Photos</button>
+    <button class="tab" data-cat="audio" onclick="setCategory('audio', this)">🎵 Audio / Naat</button>
+    <button class="tab" data-cat="doc" onclick="setCategory('doc', this)">📄 Documents</button>
+    <button class="tab" data-cat="fav" onclick="setCategory('fav', this)">⭐ Pasandeeda</button>
+  </div>
+
+  <!-- Folders -->
+  <div class="folder-bar" id="folderBar"></div>
+
+  <!-- File Grid -->
+  <div class="grid" id="fileGrid"></div>
+  <div class="empty" id="emptyState" style="display:none;">
+    <div style="font-size:48px;margin-bottom:10px;">📂</div>
+    <h3>Abhi koi file mehfooz nahi hai</h3>
+    <p style="font-size:13px;margin-top:6px;">Neeche diye gaye buttons se apni mobile gallery se Movies, Photos, Videos ya Documents transfer karein.</p>
+  </div>
+</div>
+
+<!-- Hidden File Inputs -->
+<input type="file" id="inputAll" multiple hidden onchange="handleFileSelect(this.files)">
+<input type="file" id="inputMedia" accept="image/*,video/*" multiple hidden onchange="handleFileSelect(this.files)">
+<input type="file" id="inputDocs" accept=".pdf,.doc,.docx,.txt,.xls,.xlsx,.ppt,.pptx,.zip,.rar,application/*" multiple hidden onchange="handleFileSelect(this.files)">
+
+<!-- Bottom Upload Bar -->
+<div class="fab-bar">
+  <button class="fab-btn" onclick="document.getElementById('inputMedia').click()">🖼️ Gallery (Pic / Video)</button>
+  <button class="fab-btn secondary" onclick="document.getElementById('inputDocs').click()">📄 Documents</button>
+  <button class="fab-btn secondary" onclick="document.getElementById('inputAll').click()">➕ Koi Bhi File</button>
+</div>
+
+<!-- Viewer / Player Modal -->
+<div class="modal" id="viewerModal">
+  <div class="modal-head">
+    <div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+      <strong id="viewerTitle" style="font-size:14px;">File</strong>
+      <div id="viewerSub" style="font-size:11px;color:#94a3b8;"></div>
+    </div>
+    <button class="icon-btn" onclick="closeViewer()">✕ Band Karein</button>
+  </div>
+  <div class="modal-body" id="viewerBody"></div>
+  <div class="modal-foot" id="viewerFoot"></div>
+</div>
+
+<script>
+const DB_NAME = 'MeraOfflineVaultDB';
+const DB_VERSION = 1;
+const STORE_NAME = 'files';
+let db = null;
+let allItemsMeta = [];
+let currentCategory = 'all';
+let currentFolder = 'All';
+let activeViewerUrl = null;
+let customFolders = JSON.parse(localStorage.getItem('vault_folders') || '["All","Personal","Movies","Documents"]');
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2800);
+}
+
+// Theme
+if (localStorage.getItem('vault_theme') === 'light') {
+  document.documentElement.setAttribute('data-theme', 'light');
+}
+function toggleTheme() {
+  const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+  if (isLight) {
+    document.documentElement.removeAttribute('data-theme');
+    localStorage.setItem('vault_theme', 'dark');
+  } else {
+    document.documentElement.setAttribute('data-theme', 'light');
+    localStorage.setItem('vault_theme', 'light');
+  }
+}
+
+// PIN Lock
+function checkInitialLock() {
+  const savedPin = localStorage.getItem('vault_pin');
+  if (savedPin) {
+    document.getElementById('lockScreen').classList.add('active');
+  }
+}
+function verifyPin() {
+  const entered = document.getElementById('unlockPinInput').value.trim();
+  const savedPin = localStorage.getItem('vault_pin');
+  if (entered === savedPin) {
+    document.getElementById('lockScreen').classList.remove('active');
+    document.getElementById('unlockPinInput').value = '';
+    document.getElementById('pinError').textContent = '';
+  } else {
+    document.getElementById('pinError').textContent = 'Ghalat PIN! Dobara koshish karein.';
+  }
+}
+function openPinSettings() {
+  const current = localStorage.getItem('vault_pin');
+  if (current) {
+    const choice = prompt('PIN lock pehle se laga hua hai.\n1 likhein PIN badalne ke liye\n2 likhein PIN hatane ke liye');
+    if (choice === '1') {
+      const np = prompt('Naya 4-hindso ka PIN likhein:');
+      if (np && /^\d{4}$/.test(np)) { localStorage.setItem('vault_pin', np); showToast('Naya PIN save ho gaya'); }
+      else if (np !== null) alert('Sirf 4 numbers likhein.');
+    } else if (choice === '2') {
+      localStorage.removeItem('vault_pin');
+      showToast('PIN lock hata diya gaya');
+    }
+  } else {
+    const np = prompt('Apne Vault ko mehfooz karne ke liye 4-hindso ka PIN code set karein (maslan 1234):');
+    if (np && /^\d{4}$/.test(np)) {
+      localStorage.setItem('vault_pin', np);
+      showToast('PIN Lock lag gaya hai!');
+    } else if (np !== null) {
+      alert('Barah-e-karam sirf 4 digits (numbers) darj karein.');
+    }
+  }
+}
+
+// IndexedDB Initialization
+function initDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, DB_VERSION);
+    req.onupgradeneeded = (e) => {
+      const database = e.target.result;
+      if (!database.objectStoreNames.contains(STORE_NAME)) {
+        database.createObjectStore(STORE_NAME, { keyPath: 'id' });
+      }
+    };
+    req.onsuccess = (e) => { db = e.target.result; resolve(db); };
+    req.onerror = (e) => reject(e.target.error);
+  });
+}
+
+function detectCategory(mime, name) {
+  const n = (name || '').toLowerCase();
+  if (mime.startsWith('video/') || /\.(mp4|mkv|webm|mov|avi|3gp)$/i.test(n)) return 'video';
+  if (mime.startsWith('image/') || /\.(jpg|jpeg|png|gif|webp|bmp|svg)$/i.test(n)) return 'image';
+  if (mime.startsWith('audio/') || /\.(mp3|wav|ogg|m4a|aac|flac)$/i.test(n)) return 'audio';
+  return 'doc';
+}
+
+function formatBytes(bytes) {
+  if (!bytes) return '0 B';
+  const k = 1024;
+  const sizes = ['B', 'KB', 'MB', 'GB'];
+  const i = Math.floor(Math.log(bytes) / Math.log(k));
+  return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+}
+
+// Generate small thumbnail for images so grid loads fast
+function createImageThumb(blob) {
+  return new Promise((resolve) => {
+    const url = URL.createObjectURL(blob);
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const canvas = document.createElement('canvas');
+        const max = 260;
+        let w = img.width, h = img.height;
+        if (w > h) { if (w > max) { h *= max / w; w = max; } }
+        else { if (h > max) { w *= max / h; h = max; } }
+        canvas.width = w; canvas.height = h;
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.7);
+        URL.revokeObjectURL(url);
+        resolve(dataUrl);
+      } catch (_) {
+        URL.revokeObjectURL(url);
+        resolve(null);
+      }
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); resolve(null); };
+    img.src = url;
+  });
+}
+
+async function handleFileSelect(fileList) {
+  if (!fileList || !fileList.length) return;
+  const files = Array.from(fileList);
+  showToast(files.length + ' file(s) transfer ho rahi hain...');
+
+  for (const file of files) {
+    const cat = detectCategory(file.type || '', file.name);
+    let thumbData = null;
+    if (cat === 'image' && file.size < 25 * 1024 * 1024) {
+      thumbData = await createImageThumb(file);
+    }
+    const record = {
+      id: Date.now() + '_' + Math.random().toString(36).slice(2, 8),
+      name: file.name,
+      type: file.type || 'application/octet-stream',
+      size: file.size,
+      category: cat,
+      folder: currentFolder === 'All' ? 'Personal' : currentFolder,
+      fav: false,
+      createdAt: Date.now(),
+      thumb: thumbData,
+      blob: file
+    };
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      const req = tx.objectStore(STORE_NAME).put(record);
+      req.onsuccess = () => resolve();
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  document.getElementById('inputAll').value = '';
+  document.getElementById('inputMedia').value = '';
+  document.getElementById('inputDocs').value = '';
+  await loadMetadata();
+  showToast('Transfer mukammal! Offline mehfooz ho gayi.');
+}
+
+async function loadMetadata() {
+  return new Promise((resolve) => {
+    const tx = db.transaction(STORE_NAME, 'readonly');
+    const store = tx.objectStore(STORE_NAME);
+    const items = [];
+    let totalSize = 0, vidCount = 0, imgCount = 0, docCount = 0;
+
+    store.openCursor().onsuccess = (e) => {
+      const cursor = e.target.result;
+      if (cursor) {
+        const val = cursor.value;
+        totalSize += (val.size || 0);
+        if (val.category === 'video') vidCount++;
+        else if (val.category === 'image') imgCount++;
+        else docCount++;
+
+        items.push({
+          id: val.id,
+          name: val.name,
+          type: val.type,
+          size: val.size,
+          category: val.category,
+          folder: val.folder || 'Personal',
+          fav: !!val.fav,
+          createdAt: val.createdAt,
+          thumb: val.thumb || null
+        });
+        cursor.continue();
+      } else {
+        allItemsMeta = items;
+        document.getElementById('statCount').textContent = items.length;
+        document.getElementById('statVid').textContent = vidCount;
+        document.getElementById('statImg').textContent = imgCount;
+        document.getElementById('statDoc').textContent = docCount;
+        document.getElementById('statSize').textContent = formatBytes(totalSize);
+        renderFolders();
+        renderGrid();
+        resolve();
+      }
+    };
+  });
+}
+
+function getFileRecord(id) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME, 'readonly');
+    const req = tx.objectStore(STORE_NAME).get(id);
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+function renderFolders() {
+  const bar = document.getElementById('folderBar');
+  bar.innerHTML = customFolders.map(f => `
+    <button class="folder-chip ${currentFolder === f ? 'active' : ''}" onclick="setFolder('${f.replace(/'/g, "\\'")}')">
+      📁 ${f === 'All' ? 'Tamam Folders' : f}
+    </button>
+  `).join('');
+}
+
+function setFolder(f) {
+  currentFolder = f;
+  renderFolders();
+  renderGrid();
+}
+
+function createNewFolder() {
+  const name = prompt('Naye folder ka naam likhein (maslan: Islamic Books, Family Pics, Movies):');
+  if (!name || !name.trim()) return;
+  const clean = name.trim();
+  if (!customFolders.includes(clean)) {
+    customFolders.push(clean);
+    localStorage.setItem('vault_folders', JSON.stringify(customFolders));
+  }
+  currentFolder = clean;
+  renderFolders();
+  renderGrid();
+  showToast('Folder "' + clean + '" ban gaya');
+}
+
+function setCategory(cat, btn) {
+  currentCategory = cat;
+  document.querySelectorAll('#catTabs .tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  renderGrid();
+}
+
+function renderGrid() {
+  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+  const sort = document.getElementById('sortSelect').value;
+
+  let filtered = allItemsMeta.filter(item => {
+    if (currentCategory === 'fav' && !item.fav) return false;
+    if (currentCategory !== 'all' && currentCategory !== 'fav' && item.category !== currentCategory) return false;
+    if (currentFolder !== 'All' && item.folder !== currentFolder) return false;
+    if (q && !item.name.toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  filtered.sort((a, b) => {
+    if (sort === 'newest') return b.createdAt - a.createdAt;
+    if (sort === 'oldest') return a.createdAt - b.createdAt;
+    if (sort === 'name') return a.name.localeCompare(b.name);
+    if (sort === 'largest') return b.size - a.size;
+    return 0;
+  });
+
+  const grid = document.getElementById('fileGrid');
+  const empty = document.getElementById('emptyState');
+
+  if (!filtered.length) {
+    grid.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+
+  grid.innerHTML = filtered.map(item => {
+    let previewHtml = '';
+    if (item.category === 'image' && item.thumb) {
+      previewHtml = `<img src="${item.thumb}" alt="">`;
+    } else if (item.category === 'video') {
+      previewHtml = `<div class="doc-icon">🎬</div><div class="play-overlay">▶</div>`;
+    } else if (item.category === 'audio') {
+      previewHtml = `<div class="doc-icon">🎵</div>`;
+    } else {
+      previewHtml = `<div class="doc-icon">📄</div>`;
+    }
+
+    return `
+      <div class="card">
+        <div class="thumb" onclick="openFile('${item.id}')">
+          <span class="badge-type">${item.category}</span>
+          <button class="fav-btn ${item.fav ? 'is-fav' : ''}" onclick="event.stopPropagation();toggleFav('${item.id}')" title="Favorite">★</button>
+          ${previewHtml}
+        </div>
+        <div class="card-body">
+          <div>
+            <div class="card-title" title="${item.name.replace(/"/g, '&quot;')}">${item.name}</div>
+            <div class="card-meta">${formatBytes(item.size)} • ${item.folder}</div>
+          </div>
+          <div class="card-actions">
+            <button onclick="openFile('${item.id}')">Play/Open</button>
+            <button class="export-btn" onclick="exportToGallery('${item.id}')" title="Wapas Gallery mein bhejein">⬇ Gallery</button>
+            <button class="del-btn" onclick="deleteFile('${item.id}')" title="Delete">🗑</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+async function toggleFav(id) {
+  const rec = await getFileRecord(id);
+  if (!rec) return;
+  rec.fav = !rec.fav;
+  await new Promise((resolve) => {
+    const tx = db.transaction(STORE_NAME, 'readwrite');
+    tx.objectStore(STORE_NAME).put(rec).onsuccess = () => resolve();
+  });
+  await loadMetadata();
+}
+
+async function moveFolder(id) {
+  const rec = await getFileRecord(id);
+  if (!rec) return;
+  const list = customFolders.filter(f => f !== 'All').join(', ');
+  const target = prompt('Kis folder mein bhejna hai? Maujooda folders: ' + list, rec.folder);
+  if (!target || !target.trim()) return;
+  const clean = target.trim();
+  if (!customFolders.includes(clean)) {
+    customFolders.push(clean);
+    localStorage.setItem('vault_folders', JSON.stringify(customFolders));
+  }
+  rec.folder = clean;
+  await new Promise((resolve) => {
+    const tx = db.transaction(STORE_NAME, 'readwrite');
+    tx.objectStore(STORE_NAME).put(rec).onsuccess = () => resolve();
+  });
+  await loadMetadata();
+  showToast('Folder "' + clean + '" mein move ho gaya');
+}
+
+// Export back to Mobile Gallery / Downloads
+async function exportToGallery(id) {
+  const rec = await getFileRecord(id);
+  if (!rec || !rec.blob) {
+    showToast('File data nahi mila');
+    return;
+  }
+  const url = URL.createObjectURL(rec.blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = rec.name;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+  showToast('"' + rec.name + '" wapas mobile gallery/downloads mein save ho rahi hai!');
+}
+
+async function deleteFile(id) {
+  if (!confirm('Kya aap waqai is file ko Vault se delete karna chahte hain?')) return;
+  await new Promise((resolve) => {
+    const tx = db.transaction(STORE_NAME, 'readwrite');
+    tx.objectStore(STORE_NAME).delete(id).onsuccess = () => resolve();
+  });
+  await loadMetadata();
+  showToast('File delete kar di gayi');
+}
+
+// Offline Player & Document Viewer
+async function openFile(id) {
+  const rec = await getFileRecord(id);
+  if (!rec || !rec.blob) {
+    showToast('File load nahi ho saki');
+    return;
+  }
+  if (activeViewerUrl) {
+    URL.revokeObjectURL(activeViewerUrl);
+    activeViewerUrl = null;
+  }
+  activeViewerUrl = URL.createObjectURL(rec.blob);
+
+  document.getElementById('viewerTitle').textContent = rec.name;
+  document.getElementById('viewerSub').textContent = formatBytes(rec.size) + ' • Folder: ' + rec.folder;
+
+  const body = document.getElementById('viewerBody');
+  const foot = document.getElementById('viewerFoot');
+  body.innerHTML = '';
+
+  if (rec.category === 'video') {
+    body.innerHTML = `<video src="${activeViewerUrl}" controls autoplay playsinline></video>`;
+  } else if (rec.category === 'image') {
+    body.innerHTML = `<img src="${activeViewerUrl}" alt="${rec.name}">`;
+  } else if (rec.category === 'audio') {
+    body.innerHTML = `
+      <div style="text-align:center;width:100%;max-width:420px;background:var(--surface);padding:24px;border-radius:16px;">
+        <div style="font-size:60px;margin-bottom:12px;">🎵</div>
+        <div style="margin-bottom:16px;font-weight:600;">${rec.name}</div>
+        <audio src="${activeViewerUrl}" controls autoplay style="width:100%;"></audio>
+      </div>`;
+  } else if (rec.type === 'application/pdf' || /\.pdf$/i.test(rec.name)) {
+    body.innerHTML = `<iframe src="${activeViewerUrl}"></iframe>`;
+  } else if (rec.type.startsWith('text/') || /\.(txt|md|json|csv|html|js|css|py)$/i.test(rec.name)) {
+    const text = await rec.blob.text();
+    const pre = document.createElement('pre');
+    pre.textContent = text;
+    body.appendChild(pre);
+  } else {
+    body.innerHTML = `
+      <div style="text-align:center;color:#fff;padding:20px;">
+        <div style="font-size:56px;margin-bottom:10px;">📦</div>
+        <p>Is document ka preview browser mein directly support nahi hai, lekin yeh mehfooz hai.</p>
+        <p style="font-size:13px;color:#94a3b8;margin-top:6px;">Neeche "Gallery / Phone mein Wapas Save Karein" dabakar kisi bhi app mein khol sakte hain.</p>
+      </div>`;
+  }
+
+  foot.innerHTML = `
+    <button class="fab-btn" onclick="exportToGallery('${rec.id}')">⬇ Gallery / Phone mein Wapas Save Karein</button>
+    <button class="fab-btn secondary" onclick="moveFolder('${rec.id}')">📁 Folder Badlein</button>
+    <button class="fab-btn secondary" style="color:#fca5a5;" onclick="closeViewer();deleteFile('${rec.id}')">🗑 Delete</button>
+  `;
+
+  document.getElementById('viewerModal').classList.add('open');
+}
+
+function closeViewer() {
+  document.getElementById('viewerModal').classList.remove('open');
+  document.getElementById('viewerBody').innerHTML = '';
+  if (activeViewerUrl) {
+    URL.revokeObjectURL(activeViewerUrl);
+    activeViewerUrl = null;
+  }
+}
+
+// Start App
+checkInitialLock();
+initDB().then(loadMetadata);
+</script>
+</body>
+</html>
