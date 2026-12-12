@@ -1,259 +1,65 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>I'm So Sorry, Fatima 🥺</title>
-    <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #2c3e50 0%, #4ca1af 100%);
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            text-align: center;
-            color: #fff;
-            overflow: hidden;
-            position: relative;
-        }
+ <!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Custom Web Apps for Small Businesses</title>
+<meta name="claude:search" content="Freelancer portfolio page offering simple custom web apps for shops and small businesses: credit ledgers, stock and sales trackers, and small websites. Shows live demos, three price packages and a four-step process.">
+<style>
+:root{--bg:#f7f5f0;--card:#fff;--tx:#161b26;--mu:#5f6877;--ac:#d9480f;--ac2:#fdeee6;--bd:#e0dbcf;--hero:#13203a;--herotx:#f4f1ea;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e131d;--card:#171e2c;--tx:#eaeef5;--mu:#9aa5b8;--ac:#ff8a52;--ac2:#2a1e19;--bd:#273146;--hero:#0a0f19;--herotx:#f4f1ea;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e131d;--card:#171e2c;--tx:#eaeef5;--mu:#9aa5b8;--ac:#ff8a52;--ac2:#2a1e19;--bd:#273146;--hero:#0a0f19;--herotx:#f4f1ea;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--tx);font:17px/1.6 Georgia,"Times New Roman",serif}
+.w{max-width:760px;margin:0 auto;padding:0 16px}
+header{background:var(--hero);color:var(--herotx);padding:44px 0 40px}
+.lg{display:flex;align-items:center;gap:10px;margin-bottom:24px;font:700 18px system-ui,Arial,sans-serif;letter-spacing:.3px}
+header h1{font-size:clamp(28px,6vw,42px);line-height:1.15;margin:0 0 12px}
+header p{margin:0 0 20px;font-size:18px;opacity:.9;max-width:560px}
+.btn{display:inline-block;background:var(--ac);color:#fff;text-decoration:none;padding:11px 20px;border-radius:6px;font:600 16px system-ui,Arial,sans-serif}
+.btn.o{background:transparent;border:1px solid var(--bd);color:var(--ac)}
+section{padding:28px 0}h2{font-size:24px;margin:0 0 14px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.c{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:14px}
+.c h3{margin:0 0 6px;font-size:18px}.c p{margin:0 0 10px;color:var(--mu);font-size:15px}
+.pk b{font:700 20px system-ui,Arial,sans-serif;color:var(--ac)}
+.pk ul{margin:8px 0 0;padding-left:18px;color:var(--mu);font-size:15px}
+ol{padding-left:20px}ol li{margin-bottom:8px}
+footer{border-top:1px solid var(--bd);padding:22px 0 32px;color:var(--mu);font-size:15px}
+a:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+</style></head><body>
+<header><div class="w">
+<div class="lg"><svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Logo"><rect width="40" height="40" rx="10" fill="#d9480f"/><rect x="9" y="10" width="22" height="4" rx="2" fill="#fff"/><rect x="9" y="18" width="16" height="4" rx="2" fill="#fff" opacity=".85"/><rect x="9" y="26" width="11" height="4" rx="2" fill="#fff" opacity=".7"/><circle cx="30" cy="28" r="4" fill="#fff"/></svg><span>Small Biz Apps</span></div>
+<h1>Simple web apps that run your small business</h1>
+<p>Credit ledgers, stock and sales trackers, and small websites. Easy to use on a phone, with automatic totals and backups, built around how your shop actually works.</p>
+<a class="btn" href="#contact">Get a free quote</a>
+</div></header>
 
-        /* Floating Sad/Heart Elements */
-        .floating-icon {
-            position: absolute;
-            font-size: 22px;
-            animation: float 7s infinite ease-in-out;
-            opacity: 0.5;
-        }
-        @keyframes float {
-            0% { transform: translateY(0) rotate(0deg); opacity: 0.7; }
-            50% { opacity: 0.3; }
-            100% { transform: translateY(-100vh) rotate(360deg); opacity: 0; }
-        }
+<main class="w">
+<section><h2>What I build</h2><div class="g">
+<div class="c"><h3>Credit (udhar) ledgers</h3><p>Record what customers or you owe, with daily, weekly and monthly totals and payment tracking.</p></div>
+<div class="c"><h3>Stock &amp; sales trackers</h3><p>Know what is in stock, what sold today, your profit, and what is running low.</p></div>
+<div class="c"><h3>Small websites</h3><p>A clean page for your shop or service so customers can find you.</p></div>
+</div></section>
 
-        /* Main Card Container */
-        .card {
-            background: rgba(255, 255, 255, 0.1);
-            padding: 35px 25px;
-            border-radius: 24px;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
-            max-width: 420px;
-            width: 90%;
-            backdrop-filter: blur(15px);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            position: relative;
-            z-index: 10;
-        }
+<section><h2>Live demos</h2><div class="g">
+<div class="c"><h3>Udhar Khata</h3><p>Daily totals, payments, backup, offline version.</p><a class="btn o" href="https://claude.ai/artifact/BozKuZR7w3GD2FTPFBES4t" target="_blank" rel="noopener">Open demo</a></div>
+<div class="c"><h3>Shop Stock Tracker</h3><p>Sell with one tap, low-stock warnings, daily profit.</p><a class="btn o" href="https://claude.ai/artifact/8cKd9mfnkEwpXexe96t5Va" target="_blank" rel="noopener">Open demo</a></div>
+<div class="c"><h3>Islamic Kutub Khana</h3><p>Searchable library with offline reading and an AI helper.</p><a class="btn o" href="https://claude.ai/artifact/3UsM7GGq9JNRoPbcTBrLig" target="_blank" rel="noopener">Open demo</a></div>
+</div></section>
 
-        /* Music Controls Button */
-        .music-btn {
-            position: absolute;
-            top: 15px;
-            right: 15px;
-            background: rgba(255, 255, 255, 0.2);
-            border: 1px solid rgba(255, 255, 255, 0.4);
-            border-radius: 50%;
-            width: 42px;
-            height: 42px;
-            font-size: 1.2rem;
-            color: #fff;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: all 0.3s ease;
-        }
-        .music-btn:hover {
-            background: rgba(255, 255, 255, 0.4);
-            transform: scale(1.1);
-        }
+<section><h2>Packages</h2><div class="g">
+<div class="c pk"><h3>Basic</h3><b>Starter price</b><ul><li>One simple tracker</li><li>Phone friendly</li><li>Text backup</li></ul></div>
+<div class="c pk"><h3>Standard</h3><b>Mid price</b><ul><li>Custom fields</li><li>Weekly and monthly reports</li><li>Offline version</li></ul></div>
+<div class="c pk"><h3>Premium</h3><b>Custom quote</b><ul><li>Multi-page site or bigger app</li><li>Extra features</li><li>Priority delivery</li></ul></div>
+</div></section>
 
-        .avatar {
-            font-size: 3.8rem;
-            margin-bottom: 10px;
-            animation: pulse 2s infinite alternate;
-        }
-        @keyframes pulse {
-            from { transform: scale(1); }
-            to { transform: scale(1.08); }
-        }
+<section><h2>How it works</h2><ol>
+<li><b>Tell me your needs.</b> How does your business track things today?</li>
+<li><b>I send a plan and price.</b> Clear scope, no surprises.</li>
+<li><b>I build and you test.</b> You try it and ask for changes.</li>
+<li><b>Delivery.</b> You get the working app and a short guide.</li></ol>
+<p style="color:var(--mu);font-size:15px">Note: apps save data in the browser of the device you use. If you need data shared between several phones, tell me and I will quote that as a larger project.</p></section>
 
-        h1 {
-            font-size: 2rem;
-            color: #ff7675;
-            margin-bottom: 5px;
-            text-shadow: 0 0 10px rgba(255, 118, 117, 0.4);
-        }
-
-        .name {
-            color: #fd79a8;
-            font-size: 2.3rem;
-            font-weight: bold;
-            display: block;
-            margin-bottom: 15px;
-        }
-
-        .message {
-            font-size: 1rem;
-            color: #dfe6e9;
-            line-height: 1.6;
-            margin-bottom: 25px;
-            background: rgba(0, 0, 0, 0.25);
-            padding: 18px;
-            border-radius: 15px;
-            border-left: 4px solid #ff7675;
-            text-align: left;
-        }
-
-        /* Buttons Section */
-        .btn-group {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-            align-items: center;
-        }
-
-        .btn {
-            width: 100%;
-            padding: 13px 20px;
-            font-size: 1rem;
-            font-weight: bold;
-            border: none;
-            border-radius: 50px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-        }
-
-        .btn-primary {
-            background: linear-gradient(45deg, #ff7675, #d63031);
-            color: white;
-            box-shadow: 0 5px 15px rgba(214, 48, 49, 0.4);
-        }
-
-        .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 20px rgba(214, 48, 49, 0.6);
-        }
-
-        .btn-secondary {
-            background: rgba(255, 255, 255, 0.15);
-            color: #dfe6e9;
-        }
-        .btn-secondary:hover {
-            background: rgba(255, 255, 255, 0.25);
-        }
-
-        /* Modal Popup */
-        .modal {
-            display: none;
-            position: fixed;
-            top: 0; left: 0;
-            width: 100%; height: 100%;
-            background: rgba(0, 0, 0, 0.75);
-            justify-content: center;
-            align-items: center;
-            z-index: 100;
-        }
-
-        .modal-content {
-            background: #2c3e50;
-            padding: 25px;
-            border-radius: 20px;
-            max-width: 320px;
-            width: 85%;
-            text-align: center;
-            border: 1px solid #ff7675;
-        }
-    </style>
-</head>
-<body>
-
-    <!-- Soft Hindi Instrumental Apology Melody -->
-    <audio id="bgSong" loop preload="auto">
-        <source src="https://cdn.pixabay.com/download/audio/2022/10/14/audio_993f3c1a8a.mp3?filename=sad-emotional-piano-124008.mp3" type="audio/mpeg">
-    </audio>
-
-    <!-- Floating Background Icons -->
-    <div class="floating-icon" style="left: 10%; animation-delay: 0s;">💔</div>
-    <div class="floating-icon" style="left: 30%; animation-delay: 2.5s;">🥺</div>
-    <div class="floating-icon" style="left: 65%; animation-delay: 4s;">🌸</div>
-    <div class="floating-icon" style="left: 85%; animation-delay: 1s;">✨</div>
-
-    <!-- Main Card Body -->
-    <div class="card">
-        <!-- Music ON/OFF Button -->
-        <button class="music-btn" id="musicBtn" onclick="toggleMusic()" title="Turn Music On/Off">🎵</button>
-
-        <div class="avatar">🥺👉👈</div>
-        <h1>I'm So Sorry,</h1>
-        <span class="name">Fatima!</span>
-
-        <div class="message">
-            Mera irada tumhara dil dukhane ka bilkul nahi tha. Agar meri kisi baat se tumhein bura laga ho toh main dil se sorry bolta hoon... 😞<br><br>
-            Aapki dosti mere liye bohot maayne rakhti hai, please narazgi khatam kar do! ✨🌸
-        </div>
-
-        <div class="btn-group">
-            <button class="btn btn-primary" onclick="forgiveMe()">Maaf Kar Diya 💖</button>
-            <button class="btn btn-secondary" onclick="stillAngry()">Abhi Bi Naraz Hoon 😤</button>
-        </div>
-    </div>
-
-    <!-- Forgiveness Popup Modal -->
-    <div class="modal" id="forgiveModal">
-        <div class="modal-content">
-            <div style="font-size: 3.5rem; margin-bottom: 10px;">🎉✨</div>
-            <h2 style="color: #fd79a8; margin-bottom: 10px;">Thank You!</h2>
-            <p style="font-size: 0.95rem; color: #dfe6e9; margin-bottom: 20px;">
-                Shukriya Fatima! Aapki smile aur dosti wapis laut aayi! Always stay happy! 😊🌸
-            </p>
-            <button class="btn btn-primary" style="padding: 10px 20px; font-size: 0.9rem;" onclick="closeModal()">Close</button>
-        </div>
-    </div>
-
-    <script>
-        const song = document.getElementById('bgSong');
-        const musicBtn = document.getElementById('musicBtn');
-        let isPlaying = false;
-
-        // Music ON/OFF Function
-        function toggleMusic() {
-            if (isPlaying) {
-                song.pause();
-                musicBtn.innerText = '🔇';
-            } else {
-                song.play().then(() => {
-                    musicBtn.innerText = '🎵';
-                }).catch(() => {
-                    alert("Please click anywhere on the screen first to allow audio playback!");
-                });
-            }
-            isPlaying = !isPlaying;
-        }
-
-        // Auto play audio on first user touch/click
-        document.body.addEventListener('click', function startAudio() {
-            if (!isPlaying) {
-                song.play().then(() => {
-                    isPlaying = true;
-                    musicBtn.innerText = '🎵';
-                }).catch(() => {});
-            }
-            document.body.removeEventListener('click', startAudio);
-        }, { once: true });
-
-        function forgiveMe() {
-            document.getElementById('forgiveModal').style.display = 'flex';
-        }
-
-        function stillAngry() {
-            alert("Aww, please itna naraz mat ho! Main dobara sorry bolta hoon 🥺❤️");
-        }
-
-        function closeModal() {
-            document.getElementById('forgiveModal').style.display = 'none';
-        }
-    </script>
-</body>
-</html>
+<section id="contact"><h2>Get a free quote</h2><p>Message me on Fiverr or Upwork with a few lines about your business and what you want to track. I reply with a plan and price.</p></section>
+</main>
+<footer><div class="w">Custom web apps for small businesses</div></footer>
+</body></html>
