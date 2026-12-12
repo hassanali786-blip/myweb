@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="ur"><head><meta charset="utf-8"><title>Bachon ki Seekh</title>
 <meta name="claude:search" content="A kids learning app. Tap colorful box tiles for A to Z, Urdu alif ba ta, numbers, fruits, colors, food, animals and things to hear the word spoken with a cartoon mouth that moves along (lip sync). Choose UK or Punjabi accent. A family room lets the child chat with avatars of relatives like Ammi, Dada and Chacha.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -24,7 +24,7 @@ h1{font-size:1.3rem;margin:4px 0}.top{display:flex;flex-wrap:wrap;gap:8px;align-
 .row{display:flex;gap:6px;margin-top:6px}.row input{flex:1;font-size:1rem;padding:9px;border-radius:12px;border:2px solid var(--bd);background:var(--bg);color:var(--fg)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}.go{background:var(--ac);color:#fff;border:0;border-radius:12px;padding:0 16px;font-size:1rem}
 </style></head><body>
-<div class="top"><h1>🌈 Bachon ki Seekh</h1>
+<div class="top"><h1 id="lg" style="display:flex;align-items:center;gap:8px">🌈 Bachon ki Seekh</h1>
 <div class="seg" id="acc"><button data-a="uk" class="on">🇬🇧 UK</button> <button data-a="pk">Punjabi</button></div>
 <div class="seg" id="spd"><button data-r=".6">🐢</button> <button data-r=".85" class="on">🙂</button> <button data-r="1.1">🐇</button></div></div>
 <div id="stage"><div id="tf"></div><div><div id="sb">👋</div><div id="sl">Kisi box ko touch karo</div></div></div>
@@ -157,5 +157,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(b.id==='mic')toggleTalk();
  else if(b.id==='send'){send($('#in').value);$('#in').value=''}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='in'){send(e.target.value);e.target.value=''}});
+const LOGO='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="48" height="48"><defs><linearGradient id="lgg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd166"/><stop offset="1" stop-color="#ff6b6b"/></linearGradient></defs><circle cx="50" cy="50" r="48" fill="url(#lgg)"/><g fill="none" stroke-width="5" stroke-linecap="round"><path d="M14 50Q50 -4 86 50" stroke="#e63946"/><path d="M22 50Q50 8 78 50" stroke="#4cc9f0"/><path d="M30 50Q50 19 70 50" stroke="#06d6a0"/></g><circle cx="50" cy="64" r="25" fill="#ffe0bd" stroke="#e0b48a" stroke-width="2"/><circle cx="41" cy="59" r="3.6" fill="#222"/><circle cx="59" cy="59" r="3.6" fill="#222"/><circle cx="33" cy="68" r="4" fill="#ff9a9a" opacity=".6"/><circle cx="67" cy="68" r="4" fill="#ff9a9a" opacity=".6"/><path d="M40 69Q50 84 60 69Z" fill="#7a1f1f"/><ellipse cx="50" cy="75" rx="5" ry="3" fill="#ff7b8a"/></svg>';
+$('#lg').innerHTML=LOGO+'<span>Bachon ki Seekh</span>';
+{const l=document.createElement('link');l.rel='icon';l.href='data:image/svg+xml,'+encodeURIComponent(LOGO);document.head.appendChild(l)}
 pickTab('en');
 </script></body></html>
