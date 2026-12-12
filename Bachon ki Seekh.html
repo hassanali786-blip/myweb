@@ -23,6 +23,7 @@ h1{font-size:1.3rem;margin:4px 0}.top{display:flex;flex-wrap:wrap;gap:8px;align-
 .b{padding:8px 12px;border-radius:14px;max-width:85%}.me{background:var(--ac);color:#fff;align-self:flex-end}.av{background:hsl(200,70%,var(--l));color:var(--tx);align-self:flex-start;direction:rtl;text-align:right}
 .row{display:flex;gap:6px;margin-top:6px}.row input{flex:1;font-size:1rem;padding:9px;border-radius:12px;border:2px solid var(--bd);background:var(--bg);color:var(--fg)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}.go{background:var(--ac);color:#fff;border:0;border-radius:12px;padding:0 16px;font-size:1rem}
+.opt{border:2px solid var(--bd);background:var(--card);color:var(--fg);border-radius:999px;padding:7px 13px;font-size:.95rem;cursor:pointer;text-decoration:none;display:inline-block}.opt.on{background:var(--ac);color:#fff;border-color:var(--ac)}.pc{border:3px solid hsl(var(--h),70%,55%);background:hsl(var(--h),80%,var(--l));color:var(--tx);border-radius:18px;padding:12px 6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.95rem}.pc b{font-size:2.2rem}.ln{padding:6px 10px;border-radius:12px;font-size:1.25rem;cursor:pointer}.ln.hl{background:var(--ac);color:#fff}.vi{display:flex;gap:6px;align-items:center;padding:8px;border:2px solid var(--bd);border-radius:12px;margin-top:6px;cursor:pointer}.vi.on{border-color:var(--ac)}.vi span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style></head><body>
 <div class="top"><h1 id="lg" style="display:flex;align-items:center;gap:8px">🌈 Bachon ki Seekh</h1>
 <div class="seg" id="acc"><button data-a="uk" class="on">🇬🇧 UK</button> <button data-a="pk">Punjabi</button></div>
@@ -40,16 +41,16 @@ wide:`<path d="M28 60Q50 94 72 60Q50 66 28 60Z" ${DK}/><path d="M33 61Q50 66 67 
 round:`<ellipse cx="50" cy="68" rx="10" ry="13" ${DK}/>`,
 fv:`<path d="M32 62Q50 68 68 62Q66 76 50 78Q34 76 32 62Z" ${DK}/><path d="M35 62Q50 67 65 62V67Q50 72 35 67Z" fill="#fff"/>`,
 tongue:`<path d="M30 60Q50 90 70 60Z" ${DK}/><ellipse cx="50" cy="75" rx="10" ry="6" fill="#ff7b8a"/>`};
-const vis=c=>{c=c.toLowerCase();if('bpmبپم'.includes(c))return'closed';if('ouwqو'.includes(c))return'round';if('fvف'.includes(c))return'fv';if('ltdnsrzلتٹدڈنرسز'.includes(c))return'tongue';if('aeihyاآعہیے'.includes(c))return'wide';return'rest'};
+const vis=c=>{c=c.toLowerCase();if('बपमभbpmبپم'.includes(c))return'closed';if('ोौुूवouwqو'.includes(c))return'round';if('फfvف'.includes(c))return'fv';if('लतदनसरटडथधठltdnsrzلتٹدڈنرسز'.includes(c))return'tongue';if('अआइईएऐाीेैयaeihyاآعہیے'.includes(c))return'wide';return'rest'};
 const setM=(id,v)=>{const g=document.querySelector('#'+id+' .mouth');if(g)g.innerHTML=M[v]};
 function speakSeq(parts,id,done){loadV();
  if(!('speechSynthesis'in window)){alert('Is browser mein awaz support nahi hai');return}
  speechSynthesis.cancel();clearInterval(tm);const my=++gen;let i=0;
  const next=()=>{if(my!==gen)return;if(i>=parts.length){clearInterval(tm);setM(id,'rest');if(done)done();return}
-  const[t,k]=parts[i++],seq=[...t].map(vis);let j=0;clearInterval(tm);tm=setInterval(()=>setM(id,seq[j++%seq.length]),95/rate);
+  const[t,k]=parts[i++],seq=[...t].map(vis);if(window.onPart)onPart(i-1);let j=0;clearInterval(tm);tm=setInterval(()=>setM(id,seq[j++%seq.length]),95/rate);
   const u=new SpeechSynthesisUtterance(t);
-  const v=k==='en'?pick(accent==='uk'?['en-gb']:['en-in','en-pk','en-gb','en']):pick(['ur','hi']);
-  if(v){u.voice=v;u.lang=v.lang;if(k==='ur'&&/^hi/i.test(v.lang))u.text=dev(t)}else{u.lang=k==='en'?(accent==='uk'?'en-GB':'en-IN'):'ur-PK';if(k==='ur')noVoice()}
+  const v=k==='en'?pick(accent==='uk'?['en-gb']:['en-in','en-pk','en-gb','en']):k==='hi'?pick(['hi']):pick(['ur','hi']);
+  if(v){u.voice=v;u.lang=v.lang;if(k==='ur'&&/^hi/i.test(v.lang))u.text=dev(t)}else{u.lang=k==='en'?(accent==='uk'?'en-GB':'en-IN'):'ur-PK';if(k!=='en')noVoice()}
   u.rate=rate;u.pitch=1.2;u.onend=u.onerror=()=>{if(my===gen)next()};speechSynthesis.speak(u)};
  next()}
 // urdu->devanagari fallback (when only a Hindi voice exists)
@@ -112,6 +113,7 @@ body:C('👀|Eyes|آنکھیں,👂|Ear|کان,👃|Nose|ناک,👄|Mouth|من�
 CAT.en=E.map((e,i)=>{const l=String.fromCharCode(65+i);return{b:l,t:l,s:e[2]+' '+e[0],p:[[`${l}. ${l} for ${e[0]}.`,'en'],[e[1],'ur']]}});
 CAT.ur=U.map(u=>({b:u[0],t:u[1],s:u[3]+' '+u[2],p:[[`${u[1]} سے ${u[2]}`,'ur']]}));
 const TABS=[['en','A B C'],['ur','ا ب پ'],['num','123'],['fruit','🍎 Phal'],['color','🎨 Rang'],['food','🍽 Khana'],['animal','🐘 Janwar'],['thing','🧸 Cheezein'],['body','🧍 Jism'],['fam','👨‍👩‍👧 Family']];
+TABS.push(['poem','📖 Nazm'],['vid','🎬 Video']);
 // family
 const R=[['ammi','امی','p','میری جان','میں آپ کی امی ہوں، آپ کی سب سے پیاری دوست۔','امی کو آپ سے بہت پیار ہے۔',D('#e0559b')],
 ['abbu','ابو','p','بیٹا','میں آپ کا ابو ہوں۔ آپ کی حفاظت میرا فرض ہے۔','محنت کرو اور اچھے بچے بنو، ابو کو آپ پر فخر ہے۔',H('#222')+MO('#222')],
@@ -134,10 +136,10 @@ function ans(r,t){const g=G[r[2]],c=r[3];
  for(const[x,y]of q)if(x.test(t))return y;return c+'، '+r[5]}
 // ui
 $('#tf').innerHTML=face('tface',H('#3a2415'));
-function pickTab(t){stopTalk();tab=t;speechSynthesis.cancel&&speechSynthesis.cancel();gen++;clearInterval(tm);
+function pickTab(t){stopTalk();if(vurl){URL.revokeObjectURL(vurl);vurl=null}tab=t;speechSynthesis.cancel&&speechSynthesis.cancel();gen++;clearInterval(tm);
  $('#tabs').innerHTML=TABS.map(x=>`<button data-t="${x[0]}" class="${x[0]===t?'on':''}">${x[1]}</button>`).join('');
- $('#stage').style.display=t==='fam'?'none':'flex';
- if(t==='fam')return fam();
+ $('#stage').style.display=(t==='fam'||t==='poem'||t==='vid')?'none':'flex';
+ if(t==='fam')return fam();if(t==='poem')return poem();if(t==='vid')return vid();
  $('#main').innerHTML='<div class="grid">'+CAT[t].map((x,i)=>`<button class="tile" style="--h:${(i*37)%360}" data-i="${i}"><b>${x.b}</b><small>${x.t}</small></button>`).join('')+'</div>'}
 function fam(){
  $('#main').innerHTML=`<div class="roles">${R.map((r,i)=>`<button class="role ${i===role?'on':''}" data-r="${i}">${face('rf'+i,r[6])}<div>${r[1]}</div></button>`).join('')}</div>
@@ -160,5 +162,50 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='in'){
 const LOGO='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="48" height="48"><defs><linearGradient id="lgg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd166"/><stop offset="1" stop-color="#ff6b6b"/></linearGradient></defs><circle cx="50" cy="50" r="48" fill="url(#lgg)"/><g fill="none" stroke-width="5" stroke-linecap="round"><path d="M14 50Q50 -4 86 50" stroke="#e63946"/><path d="M22 50Q50 8 78 50" stroke="#4cc9f0"/><path d="M30 50Q50 19 70 50" stroke="#06d6a0"/></g><circle cx="50" cy="64" r="25" fill="#ffe0bd" stroke="#e0b48a" stroke-width="2"/><circle cx="41" cy="59" r="3.6" fill="#222"/><circle cx="59" cy="59" r="3.6" fill="#222"/><circle cx="33" cy="68" r="4" fill="#ff9a9a" opacity=".6"/><circle cx="67" cy="68" r="4" fill="#ff9a9a" opacity=".6"/><path d="M40 69Q50 84 60 69Z" fill="#7a1f1f"/><ellipse cx="50" cy="75" rx="5" ry="3" fill="#ff7b8a"/></svg>';
 $('#lg').innerHTML=LOGO+'<span>Bachon ki Seekh</span>';
 {const l=document.createElement('link');l.rel='icon';l.href='data:image/svg+xml,'+encodeURIComponent(LOGO);document.head.appendChild(l)}
+// poems
+const PO=[
+['Twinkle Twinkle','en','⭐',`Twinkle, twinkle, little star,/How I wonder what you are!/Up above the world so high,/Like a diamond in the sky.`],
+['Baa Baa Black Sheep','en','🐑',`Baa, baa, black sheep, have you any wool?/Yes sir, yes sir, three bags full./One for the master, one for the dame,/And one for the little boy who lives down the lane.`],
+['Humpty Dumpty','en','🥚',`Humpty Dumpty sat on a wall,/Humpty Dumpty had a great fall./All the king's horses and all the king's men/Couldn't put Humpty together again.`],
+['Rain Rain Go Away','en','🌧️',`Rain, rain, go away,/Come again another day./Little children want to play,/Rain, rain, go away.`],
+['Mary Had a Lamb','en','🐏',`Mary had a little lamb,/Its fleece was white as snow;/And everywhere that Mary went/The lamb was sure to go.`],
+['My ABC','en','🔤',`A is for apple, juicy and red,/B is for bed where I rest my head./C is for cat who says meow,/D is for dog who says bow-wow.`],
+['चंदा मामा','hi','🌙',`चंदा मामा गोल गोल,/रात को चमके अनमोल।/तारों के संग खेलते हैं,/सब बच्चों से बोलते हैं।`],
+['मछली रानी','hi','🐟',`नन्ही मछली पानी में,/तैरे अपनी मस्ती में।/गोल गोल आँखें घुमाए,/सबको देख कर मुस्काए।`],
+['मेरी बिल्ली','hi','🐱',`म्याऊँ म्याऊँ बिल्ली आई,/दूध देख कर दौड़ लगाई।/चट-चट पी गई सारा दूध,/फिर सो गई आँखें मूँद।`],
+['तितली रानी','hi','🦋',`रंग-बिरंगी तितली आई,/फूलों पर वह मुस्काई।/उड़-उड़ कर वह नाच दिखाए,/बच्चों का मन खूब लुभाए।`],
+['आओ पढ़ें','hi','📚',`सुबह सवेरे उठ जाओ,/मुँह हाथ धोकर पढ़ने जाओ।/अच्छे बच्चे सच बोलते हैं,/सबके दिल में बसते हैं।`],
+['हाथी राजा','hi','🐘',`हाथी राजा झूम के आया,/लंबी सूंड को खूब हिलाया।/केला देखा, सूंड बढ़ाई,/धीरे से फिर उसने खाई।`]];
+let pl='en',pi=-1;
+const hl=i=>document.querySelectorAll('#pl .ln').forEach((e,k)=>e.classList.toggle('hl',k===i));window.onPart=hl;
+function poem(i){pi=i===undefined?-1:i;speechSynthesis.cancel();gen++;clearInterval(tm);
+ const p=PO[pi],L=p?p[3].split('/'):[];
+ $('#main').innerHTML=(p?`<div class='chatbox'><div style='display:flex;gap:10px;align-items:center'>${face('pf',H('#3a2415'))}<div><b style='font-size:1.2rem'>${p[2]} ${p[0]}</b><div style='margin-top:6px'><button class='opt' id='psay'>▶ Sunao</button> <button class='opt' id='pstop'>⏹ Roko</button></div></div></div><div id='pl'>${L.map((l,k)=>`<div class='ln' data-l='${k}'>${l}</div>`).join('')}</div><small>Kisi line ko touch karo to sirf wo line bolegi</small></div>`:'')+`<div class='chips' style='margin-top:8px'><button class='opt ${pl==='en'?'on':''}' data-pl='en'>English</button><button class='opt ${pl==='hi'?'on':''}' data-pl='hi'>हिन्दी</button></div><div class='grid'>`+PO.map((q,k)=>q[1]===pl?`<button class='pc' style='--h:${k*53%360}' data-p='${k}'><b>${q[2]}</b>${q[0]}</button>`:'').join('')+'</div>'}
+// videos (saved on device, work offline)
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const idb=()=>new Promise((res,rej)=>{try{const r=indexedDB.open('bachon',1);r.onupgradeneeded=()=>r.result.createObjectStore('v',{keyPath:'id',autoIncrement:true});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});
+const dbAll=async()=>{const d=await idb();return new Promise((res,rej)=>{const q=d.transaction('v').objectStore('v').getAll();q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})};
+const dbAdd=async f=>{const d=await idb();return new Promise((res,rej)=>{const t=d.transaction('v','readwrite');t.objectStore('v').add({name:f.name,blob:f});t.oncomplete=res;t.onerror=()=>rej(t.error)})};
+const dbDel=async id=>{const d=await idb();return new Promise(res=>{const t=d.transaction('v','readwrite');t.objectStore('v').delete(id);t.oncomplete=res})};
+let VL=[],cur=-1,vurl=null;const vo={next:true,shuf:false,rep:true};
+async function vload(){try{VL=await dbAll()}catch(e){VL=VL.filter(v=>v.tmp)}vlist()}
+function vlist(){const l=$('#vl');if(!l)return;l.innerHTML=VL.length?VL.map((v,i)=>`<div class='vi ${i===cur?'on':''}' data-v='${i}'><span>${i===cur?'▶ ':'🎬 '}${esc(v.name)}</span><button class='opt' data-d='${i}'>🗑</button></div>`).join(''):'<p>Abhi koi video nahi. ➕ dabakar phone se video chunein.</p>'}
+function play(i){const p=$('#pv');if(!VL[i]||!p)return;cur=i;if(vurl)URL.revokeObjectURL(vurl);vurl=URL.createObjectURL(VL[i].blob);p.src=vurl;p.play().catch(()=>{});$('#vt').textContent='▶ '+VL[i].name;vlist()}
+function vnext(){if(!vo.next||!VL.length)return;let n=cur+1;if(vo.shuf&&VL.length>1){do n=Math.floor(Math.random()*VL.length);while(n===cur)}if(n>=VL.length){if(!vo.rep)return;n=0}play(n)}
+async function vdel(i){const v=VL[i];if(!v)return;try{if(!v.tmp)await dbDel(v.id)}catch(e){}if(i===cur){const p=$('#pv');p.pause();p.removeAttribute('src');$('#vt').textContent='Video chunein';cur=-1}else if(i<cur)cur--;const c=cur;await vload();cur=c;vlist()}
+function vid(){cur=-1;
+ const yt=(q,l)=>`<a class='opt' target='_blank' rel='noopener' href='https://www.youtube.com/results?search_query=${q}'>${l}</a>`;
+ $('#main').innerHTML=`<div class='chatbox'><video id='pv' controls playsinline style='width:100%;max-height:50vh;border-radius:14px;background:#000'></video><div id='vt' style='margin:6px 0;font-weight:600'>Video chunein</div><div class='chips'><label class='opt'>➕ Video add karo<input id='vf' type='file' accept='video/*,audio/*' multiple hidden></label><button class='opt ${vo.next?'on':''}' data-o='next'>⏭ Auto-next</button><button class='opt ${vo.shuf?'on':''}' data-o='shuf'>🔀 Shuffle</button><button class='opt ${vo.rep?'on':''}' data-o='rep'>🔁 Repeat</button></div><div id='vl'></div></div><div class='chatbox'><b>🌐 YouTube (internet chahiye)</b><div class='chips' style='margin-top:6px'>${yt('kids+cartoons','📺 Cartoons')}${yt('nursery+rhymes+for+kids','🎵 English Poems')}${yt('hindi+poems+for+kids','📖 Hindi Poems')}</div></div>`;
+ $('#pv').onended=vnext;vload()}
+document.addEventListener('change',async e=>{if(e.target.id!=='vf')return;const fs=[...e.target.files];for(const f of fs){try{await dbAdd(f)}catch(x){VL.push({name:f.name,blob:f,tmp:1})}}e.target.value='';await vload();if(cur<0&&VL.length)play(Math.max(0,VL.length-fs.length))});
+document.addEventListener('click',e=>{const c=s=>e.target.closest(s);let x;
+ if(x=c('[data-pl]')){pl=x.dataset.pl;poem()}
+ else if(x=c('.pc'))poem(+x.dataset.p);
+ else if(c('#psay')){const p=PO[pi];speakSeq(p[3].split('/').map(l=>[l,p[1]==='hi'?'hi':'en']),'pf',()=>hl(-1))}
+ else if(c('#pstop')){speechSynthesis.cancel();gen++;clearInterval(tm);setM('pf','rest');hl(-1)}
+ else if(x=c('.ln')){const p=PO[pi];speakSeq([[x.textContent,p[1]==='hi'?'hi':'en']],'pf');hl(+x.dataset.l)}
+ else if(x=c('[data-o]')){vo[x.dataset.o]=!vo[x.dataset.o];x.classList.toggle('on')}
+ else if(x=c('[data-d]'))vdel(+x.dataset.d);
+ else if(x=c('.vi'))play(+x.dataset.v)});
 pickTab('en');
 </script></body></html>
