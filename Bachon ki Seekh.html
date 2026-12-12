@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ur"><head><meta charset="utf-8"><title>Bachon ki Seekh</title>
+<meta name="claude:search" content="A kids learning app. Tap colorful box tiles for A to Z, Urdu alif ba ta, numbers, fruits, colors, food, animals and things to hear the word spoken with a cartoon mouth that moves along (lip sync). Choose UK or Punjabi accent. A family room lets the child chat with avatars of relatives like Ammi, Dada and Chacha.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#fff7e6;--fg:#2b2b3a;--card:#fff;--l:88%;--tx:#2b2b3a;--ac:#ff6b6b;--bd:#f0d9a8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1b29;--fg:#f3f0ff;--card:#2a2940;--l:30%;--tx:#fff;--bd:#3d3b5c}}
+:root[data-theme="dark"]{--bg:#1c1b29;--fg:#f3f0ff;--card:#2a2940;--l:30%;--tx:#fff;--bd:#3d3b5c}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,"Segoe UI",Roboto,sans-serif;max-width:900px;margin:auto;padding:10px}
+h1{font-size:1.3rem;margin:4px 0}.top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.seg button,.chip,.tabs button{border:2px solid var(--bd);background:var(--card);color:var(--fg);border-radius:999px;padding:7px 13px;font-size:.95rem;cursor:pointer}
+.seg button.on,.tabs button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:8px 0}.tabs button{white-space:nowrap}
+#stage{display:flex;align-items:center;gap:14px;background:var(--card);border:2px solid var(--bd);border-radius:20px;padding:8px 14px;position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+.face{width:110px;height:110px;flex:none}#sb{font-size:3.2rem;line-height:1.1}#sl{font-size:1.1rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin-top:10px}
+.tile{border:3px solid hsl(var(--h),70%,55%);background:hsl(var(--h),80%,var(--l));color:var(--tx);border-radius:18px;padding:10px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 4px 0 hsl(var(--h),60%,45%)}
+.tile:active,.tile.pop{transform:translateY(3px) scale(.96);box-shadow:none}.tile b{font-size:2.3rem;font-weight:700}.tile small{font-size:.8rem;text-align:center}
+.roles{display:flex;gap:8px;overflow-x:auto;padding:6px 0}.role{flex:none;text-align:center;border:3px solid var(--bd);background:var(--card);color:var(--fg);border-radius:16px;padding:4px 8px;cursor:pointer;font-size:.85rem}.role.on{border-color:var(--ac)}.role .face{width:56px;height:56px}
+.chatbox{background:var(--card);border:2px solid var(--bd);border-radius:20px;padding:10px;margin-top:6px}.chatbox .face{width:150px;height:150px;display:block;margin:auto}
+#log{max-height:240px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;margin:8px 0;font-size:1.15rem}
+.b{padding:8px 12px;border-radius:14px;max-width:85%}.me{background:var(--ac);color:#fff;align-self:flex-end}.av{background:hsl(200,70%,var(--l));color:var(--tx);align-self:flex-start;direction:rtl;text-align:right}
+.row{display:flex;gap:6px;margin-top:6px}.row input{flex:1;font-size:1rem;padding:9px;border-radius:12px;border:2px solid var(--bd);background:var(--bg);color:var(--fg)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.go{background:var(--ac);color:#fff;border:0;border-radius:12px;padding:0 16px;font-size:1rem}
+</style></head><body>
+<div class="top"><h1>🌈 Bachon ki Seekh</h1>
+<div class="seg" id="acc"><button data-a="uk" class="on">🇬🇧 UK</button> <button data-a="pk">Punjabi</button></div>
+<div class="seg" id="spd"><button data-r=".6">🐢</button> <button data-r=".85" class="on">🙂</button> <button data-r="1.1">🐇</button></div></div>
+<div id="stage"><div id="tf"></div><div><div id="sb">👋</div><div id="sl">Kisi box ko touch karo</div></div></div>
+<div class="tabs" id="tabs"></div><div id="main"></div>
+<script>
+const $=s=>document.querySelector(s);
+let accent='uk',rate=.85,vs=[],tm=null,gen=0,tab='en',role=0,log=[];
+const loadV=()=>{try{vs=speechSynthesis.getVoices()}catch(e){}};loadV();try{speechSynthesis.onvoiceschanged=loadV}catch(e){}
+const pick=a=>{for(const p of a){const v=vs.find(v=>v.lang.replace('_','-').toLowerCase().startsWith(p));if(v)return v}return null};
+const S='stroke="#7a2b2b" stroke-width="4" stroke-linecap="round"',DK='fill="#6b1d1d"';
+const M={rest:`<path d="M32 64Q50 76 68 64" fill="none" ${S}/>`,closed:`<path d="M34 66H66" ${S}/>`,
+wide:`<path d="M28 60Q50 94 72 60Q50 66 28 60Z" ${DK}/><path d="M33 61Q50 66 67 61L65 65Q50 69 35 65Z" fill="#fff"/>`,
+round:`<ellipse cx="50" cy="68" rx="10" ry="13" ${DK}/>`,
+fv:`<path d="M32 62Q50 68 68 62Q66 76 50 78Q34 76 32 62Z" ${DK}/><path d="M35 62Q50 67 65 62V67Q50 72 35 67Z" fill="#fff"/>`,
+tongue:`<path d="M30 60Q50 90 70 60Z" ${DK}/><ellipse cx="50" cy="75" rx="10" ry="6" fill="#ff7b8a"/>`};
+const vis=c=>{c=c.toLowerCase();if('bpmبپم'.includes(c))return'closed';if('ouwqو'.includes(c))return'round';if('fvف'.includes(c))return'fv';if('ltdnsrzلتٹدڈنرسز'.includes(c))return'tongue';if('aeihyاآعہیے'.includes(c))return'wide';return'rest'};
+const setM=(id,v)=>{const g=document.querySelector('#'+id+' .mouth');if(g)g.innerHTML=M[v]};
+function speakSeq(parts,id,done){loadV();
+ if(!('speechSynthesis'in window)){alert('Is browser mein awaz support nahi hai');return}
+ speechSynthesis.cancel();clearInterval(tm);const my=++gen;let i=0;
+ const next=()=>{if(my!==gen)return;if(i>=parts.length){clearInterval(tm);setM(id,'rest');if(done)done();return}
+  const[t,k]=parts[i++],seq=[...t].map(vis);let j=0;clearInterval(tm);tm=setInterval(()=>setM(id,seq[j++%seq.length]),95/rate);
+  const u=new SpeechSynthesisUtterance(t);
+  const v=k==='en'?pick(accent==='uk'?['en-gb']:['en-in','en-pk','en-gb','en']):pick(['ur','hi']);
+  if(v){u.voice=v;u.lang=v.lang;if(k==='ur'&&/^hi/i.test(v.lang))u.text=dev(t)}else{u.lang=k==='en'?(accent==='uk'?'en-GB':'en-IN'):'ur-PK';if(k==='ur')noVoice()}
+  u.rate=rate;u.pitch=1.2;u.onend=u.onerror=()=>{if(my===gen)next()};speechSynthesis.speak(u)};
+ next()}
+// urdu->devanagari fallback (when only a Hindi voice exists)
+const DV={'ب':'ब','پ':'प','ت':'त','ٹ':'ट','ث':'स','ج':'ज','چ':'च','ح':'ह','خ':'ख़','د':'द','ڈ':'ड','ذ':'ज़','ر':'र','ڑ':'ड़','ز':'ज़','ژ':'ज़','س':'स','ش':'श','ص':'स','ض':'ज़','ط':'त','ظ':'ज़','غ':'ग़','ف':'फ़','ق':'क़','ک':'क','گ':'ग','ل':'ल','م':'म','ن':'न','ہ':'ह'};
+const AS={'त':'थ','द':'ध','क':'ख','ग':'घ','प':'फ','ब':'भ','ज':'झ','च':'छ','ट':'ठ','ड':'ढ'};
+function dev(t){let o='',pc=false,ws=true;
+ for(const c of t){
+  if(/[\u064B-\u065F]/.test(c))continue;
+  if(c==='۔'){o+='।';ws=true;pc=false;continue}
+  if(c==='،'){o+=',';ws=true;pc=false;continue}
+  if(c==='؟'){o+='?';ws=true;pc=false;continue}
+  if(/[\s!.,:?]/.test(c)){o+=c;ws=true;pc=false;continue}
+  if(c==='آ')o+='आ',pc=false;
+  else if(c==='ا')o+=ws?'अ':'ा',pc=false;
+  else if(c==='و')o+=(ws||!pc)?'व':'ो',pc=false;
+  else if(c==='ی')o+=(ws||!pc)?'य':'ी',pc=false;
+  else if(c==='ے')o+=ws?'ए':'े',pc=false;
+  else if(c==='ں')o+='ं',pc=false;
+  else if(c==='ئ')o+='य',pc=false;
+  else if(c==='ع')o+=ws?'अ':'',pc=false;
+  else if(c==='ء')pc=false;
+  else if(c==='ھ'){const l=o.slice(-1);o=AS[l]?o.slice(0,-1)+AS[l]:o+'ह';pc=true}
+  else if(DV[c]){o+=DV[c];pc=true}
+  else o+=c;
+  ws=false}
+ return o}
+// talk mode
+let rec=null,talk=false,busy=false;
+const msg=m=>['#sl','#st'].forEach(s=>{const e=$(s);if(e)e.textContent=m});
+const noVoice=()=>msg('⚠️ Is device mein Urdu/Hindi awaz install nahi. Settings > Text-to-speech mein Urdu ya Hindi voice download karein.');
+function upd(){const m=$('#mic');if(m)m.textContent=talk?'⏹ Band karo':'🎤 Baat karo (Talking mode)'}
+function stopTalk(){if(!talk)return;talk=false;busy=false;try{rec&&rec.abort()}catch(e){}upd();msg('')}
+function toggleTalk(){if(talk)return stopTalk();talk=true;upd();listen()}
+function listen(){if(!talk||busy)return;
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){msg('Is browser mein mic support nahi. Chrome use karein.');talk=false;upd();return}
+ rec=new SR();rec.lang='ur-PK';rec.interimResults=false;
+ rec.onresult=e=>{const t=e.results[0][0].transcript;if(t.trim())send(t)};
+ rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){msg('Mic ki ijazat dein (ya page ko poori screen mein kholein).');talk=false;upd()}};
+ rec.onend=()=>{if(talk&&!busy)setTimeout(listen,400)};
+ try{rec.start();msg('🎤 Sun raha hoon... bolo')}catch(e){}}
+// faces
+const H=c=>`<path d="M15 46Q12 6 50 6Q88 6 85 46Q72 24 50 24Q28 24 15 46Z" fill="${c}"/>`;
+const D=c=>`<path d="M12 56Q4 4 50 3Q96 4 88 56Q86 18 50 18Q14 18 12 56Z" fill="${c}"/>`;
+const GL='<g fill="none" stroke="#444" stroke-width="2"><circle cx="36" cy="46" r="9"/><circle cx="64" cy="46" r="9"/><path d="M45 46H55"/></g>';
+const MO=c=>`<path d="M35 56Q50 49 65 56Q50 57 35 56Z" fill="${c}"/>`;
+const face=(id,acc)=>`<svg id="${id}" class="face" viewBox="0 0 100 100"><circle cx="50" cy="54" r="40" fill="#ffd9b5" stroke="#e0b48a" stroke-width="2"/>${acc}<circle cx="36" cy="46" r="4" fill="#222"/><circle cx="64" cy="46" r="4" fill="#222"/><circle cx="26" cy="58" r="5" fill="#ff9a9a" opacity=".5"/><circle cx="74" cy="58" r="5" fill="#ff9a9a" opacity=".5"/><g class="mouth">${M.rest}</g></svg>`;
+// data
+const E='Apple|سیب|🍎,Ball|گیند|⚽,Cat|بلی|🐱,Dog|کتا|🐶,Egg|انڈا|🥚,Fish|مچھلی|🐟,Goat|بکری|🐐,Hat|ٹوپی|🎩,Ice cream|آئس کریم|🍦,Jug|جگ|🏺,Kite|پتنگ|🪁,Lion|شیر|🦁,Moon|چاند|🌙,Nest|گھونسلا|🪺,Orange|مالٹا|🍊,Parrot|طوطا|🦜,Queen|ملکہ|👑,Rabbit|خرگوش|🐰,Sun|سورج|☀️,Tree|درخت|🌳,Umbrella|چھتری|☂️,Van|وین|🚐,Watch|گھڑی|⌚,X-ray|ایکسرے|🩻,Yak|یاک|🐃,Zebra|زیبرا|🦓'.split(',').map(s=>s.split('|'));
+const U='ا|الف|آم|🥭,ب|بے|بکری|🐐,پ|پے|پنکھا|🌀,ت|تے|تتلی|🦋,ٹ|ٹے|ٹوپی|🎩,ث|ثے|ثمر|🍇,ج|جیم|جہاز|✈️,چ|چے|چڑیا|🐦,ح|حے|حلوہ|🍮,خ|خے|خرگوش|🐰,د|دال|دروازہ|🚪,ڈ|ڈال|ڈبہ|📦,ذ|ذال|ذرہ|🔬,ر|رے|رسی|🪢,ڑ|ڑے|گاڑی|🚗,ز|زے|زیبرا|🦓,ژ|ژے|ژالہ|🧊,س|سین|سیب|🍎,ش|شین|شیر|🦁,ص|صاد|صابن|🧼,ض|ضاد|ضرب|🥊,ط|طوے|طوطا|🦜,ظ|ظوے|ظرف|🥣,ع|عین|عینک|👓,غ|غین|غبارہ|🎈,ف|فے|فیل|🐘,ق|قاف|قلم|🖊️,ک|کاف|کتاب|📘,گ|گاف|گائے|🐄,ل|لام|لڈو|🟠,م|میم|مچھلی|🐟,ن|نون|نل|🚰,و|واؤ|وہیل|🐳,ہ|ہے|ہرن|🦌,ی|بڑی یے|یاک|🐃'.split(',').map(s=>s.split('|'));
+const C=s=>s.split(',').map(x=>{const a=x.split('|');return{b:a[0],t:a[1],s:a[2],p:[[a[1],'en'],[a[2],'ur']]}});
+const CAT={
+num:C('1|One|ایک,2|Two|دو,3|Three|تین,4|Four|چار,5|Five|پانچ,6|Six|چھ,7|Seven|سات,8|Eight|آٹھ,9|Nine|نو,10|Ten|دس'),
+fruit:C('🍎|Apple|سیب,🍌|Banana|کیلا,🍇|Grapes|انگور,🍊|Orange|مالٹا,🍉|Watermelon|تربوز,🥭|Mango|آم,🍓|Strawberry|سٹرابیری,🍐|Pear|ناشپاتی,🍍|Pineapple|انناس,🍒|Cherry|چیری'),
+color:C('🔴|Red|لال,🔵|Blue|نیلا,🟢|Green|ہرا,🟡|Yellow|پیلا,🟠|Orange|نارنجی,🟣|Purple|جامنی,⚫|Black|کالا,⚪|White|سفید,🟤|Brown|بھورا'),
+food:C('🍞|Bread|روٹی,🥛|Milk|دودھ,🥚|Egg|انڈا,🍚|Rice|چاول,🍗|Chicken|چکن,🥕|Carrot|گاجر,🥔|Potato|آلو,🍅|Tomato|ٹماٹر,🧀|Cheese|پنیر,🍪|Biscuit|بسکٹ,🍫|Chocolate|چاکلیٹ'),
+animal:C('🐱|Cat|بلی,🐶|Dog|کتا,🐄|Cow|گائے,🐐|Goat|بکری,🐘|Elephant|ہاتھی,🦁|Lion|شیر,🐒|Monkey|بندر,🐴|Horse|گھوڑا,🐓|Hen|مرغی,🐑|Sheep|بھیڑ'),
+thing:C('🪑|Chair|کرسی,🛏️|Bed|بستر,📕|Book|کتاب,✏️|Pencil|پنسل,🎒|Bag|بستہ,⏰|Clock|گھڑی,🚗|Car|گاڑی,🚲|Cycle|سائیکل,☂️|Umbrella|چھتری,📱|Phone|موبائل,🧸|Toy|کھلونا,👟|Shoes|جوتے'),
+body:C('👀|Eyes|آنکھیں,👂|Ear|کان,👃|Nose|ناک,👄|Mouth|منہ,✋|Hand|ہاتھ,🦶|Foot|پاؤں,🦷|Tooth|دانت')};
+CAT.en=E.map((e,i)=>{const l=String.fromCharCode(65+i);return{b:l,t:l,s:e[2]+' '+e[0],p:[[`${l}. ${l} for ${e[0]}.`,'en'],[e[1],'ur']]}});
+CAT.ur=U.map(u=>({b:u[0],t:u[1],s:u[3]+' '+u[2],p:[[`${u[1]} سے ${u[2]}`,'ur']]}));
+const TABS=[['en','A B C'],['ur','ا ب پ'],['num','123'],['fruit','🍎 Phal'],['color','🎨 Rang'],['food','🍽 Khana'],['animal','🐘 Janwar'],['thing','🧸 Cheezein'],['body','🧍 Jism'],['fam','👨‍👩‍👧 Family']];
+// family
+const R=[['ammi','امی','p','میری جان','میں آپ کی امی ہوں، آپ کی سب سے پیاری دوست۔','امی کو آپ سے بہت پیار ہے۔',D('#e0559b')],
+['abbu','ابو','p','بیٹا','میں آپ کا ابو ہوں۔ آپ کی حفاظت میرا فرض ہے۔','محنت کرو اور اچھے بچے بنو، ابو کو آپ پر فخر ہے۔',H('#222')+MO('#222')],
+['dada','دادا','e','میرے بچے','میں آپ کا دادا جان ہوں۔','بڑوں کا ادب کرو، اللہ برکت دے گا۔','<path d="M20 30Q50 -4 80 30Z" fill="#fff" stroke="#bbb"/>'+GL+MO('#ddd')],
+['dadi','دادی','e','میرے لال','میں آپ کی دادی اماں ہوں۔','دادی کی دعائیں ہمیشہ تمہارے ساتھ ہیں۔',D('#f3f3f3')+GL],
+['nana','نانا','e','میرے پیارے','میں آپ کا نانا ابو ہوں۔','نانا کا لاڈلا ہمیشہ خوش رہے۔',H('#aaa')+GL+MO('#aaa')],
+['nani','نانی','e','میرے چاند','میں آپ کی نانی اماں ہوں۔','نانی قربان جائیں تم پر۔',D('#9aa0b5')],
+['chacha','چچا','u','میرے شیر','میں آپ کا چچا ہوں۔','چچا ہمیشہ تمہارے ساتھ ہیں۔',H('#222')+MO('#222')],
+['mama','ماموں','u','میرے پیارے','میں آپ کا ماموں ہوں۔','ماموں تمہارے لیے چاکلیٹ لائیں گے!',H('#6b4423')+MO('#6b4423')],
+['phupho','پھپھو','u','میری جان','میں آپ کی پھپھو ہوں۔','پھپھو کو تم سے بہت محبت ہے۔',D('#7b4bc4')],
+['khala','خالہ','u','میرے بچے','میں آپ کی خالہ ہوں۔','خالہ تم پر قربان!',D('#1aa59a')],
+['bhai','بھائی','s','چھوٹے','میں آپ کا بھائی ہوں۔','ہم دونوں مل کر خوب مزے کریں گے۔','<path d="M16 36Q50 -4 84 36Z" fill="#2f6fd6"/><rect x="58" y="30" width="32" height="7" rx="3" fill="#2f6fd6"/>'],
+['behan','بہن','s','پیارے','میں آپ کی بہن ہوں۔','ہم دونوں سب سے اچھے دوست ہیں۔','<circle cx="12" cy="46" r="10" fill="#3a2415"/><circle cx="88" cy="46" r="10" fill="#3a2415"/>'+H('#3a2415')]];
+const G={p:{hi:'آج آپ نے منہ ہاتھ دھویا؟',haal:'آپ سنائیں، آج کیا سیکھا؟',khana:'چلو ہاتھ دھو لو، کھانا تیار ہے۔',kahani:'ایک چڑیا روز دانہ چنتی تھی اور ہمیشہ سچ بولتی تھی۔ سچ بولنا اچھی بات ہے۔',parhai:'شاباش! روز تھوڑا تھوڑا پڑھو، پہلے الف بے اور اے بی سی دہراؤ۔'},
+e:{hi:'جیتے رہو، اللہ تمہیں خوش رکھے۔',haal:'اللہ کا شکر ہے، تمہیں دیکھ کر دل خوش ہو گیا۔',khana:'آؤ میرے پاس بیٹھو، پہلے بسم اللہ پڑھو پھر کھاؤ۔',kahani:'سنو، ایک تھا بادشاہ، اس کے پاس سونے کا شیر تھا مگر سب سے قیمتی چیز اس کی ایمانداری تھی۔',parhai:'ماشاءاللہ، علم بڑی دولت ہے۔ استاد کا ادب کرو اور دل لگا کر پڑھو۔'},
+u:{hi:'ارے واہ، میرا چیمپیئن آ گیا!',haal:'بالکل فٹ! تم سناؤ، شرارتیں کیسی چل رہی ہیں؟',khana:'آج باہر چل کر آئس کریم کھاتے ہیں، مگر پہلے ہوم ورک۔',kahani:'ایک چھوٹا خرگوش تھا جو بہت تیز بھاگتا تھا مگر روز اسکول جانا نہیں بھولتا تھا۔',parhai:'شاباش! چلو مقابلہ کرتے ہیں، ایک سے دس تک گنتی سناؤ۔'},
+s:{hi:'اوئے! چلو کھیلتے ہیں۔',haal:'میں مزے میں ہوں، تم سناؤ؟',khana:'چلو مل کر کچھ کھاتے ہیں۔',kahani:'ایک شرارتی بندر کی کہانی: وہ کیلا چھیلنا بھول گیا اور چھلکے سمیت کھا گیا!',parhai:'چلو ساتھ پڑھتے ہیں، بتاؤ اے سے کیا بنتا ہے؟'}};
+function ans(r,t){const g=G[r[2]],c=r[3];
+ const q=[[/سلام|salam|hello|\bhi\b/i,'وعلیکم السلام '+c+'! '+g.hi],[/نام|naam|name|کون/i,r[4]],[/حال|کیسے|کیسی|haal|kaise|kaisa/i,'الحمد للہ ٹھیک ہوں '+c+'۔ '+g.haal],[/کھان|khana|bhook|بھوک|roti/i,c+'، '+g.khana],[/کہانی|kahani|story/i,c+'، '+g.kahani],[/پڑھ|parh|sabaq|سبق|school/i,c+'، '+g.parhai],[/دعا|dua/i,c+'، اللہ تمہیں نیک اور کامیاب بنائے، آمین۔'],[/شکر|shukr|thank/i,'خوش رہو '+c+'، کوئی بات نہیں۔'],[/حافظ|bye|الوداع/i,'اللہ حافظ '+c+'! پھر ملیں گے۔'],[/پیار|love|محبت/i,c+'، مجھے بھی تم سے بہت پیار ہے۔ '+r[5]]];
+ for(const[x,y]of q)if(x.test(t))return y;return c+'، '+r[5]}
+// ui
+$('#tf').innerHTML=face('tface',H('#3a2415'));
+function pickTab(t){stopTalk();tab=t;speechSynthesis.cancel&&speechSynthesis.cancel();gen++;clearInterval(tm);
+ $('#tabs').innerHTML=TABS.map(x=>`<button data-t="${x[0]}" class="${x[0]===t?'on':''}">${x[1]}</button>`).join('');
+ $('#stage').style.display=t==='fam'?'none':'flex';
+ if(t==='fam')return fam();
+ $('#main').innerHTML='<div class="grid">'+CAT[t].map((x,i)=>`<button class="tile" style="--h:${(i*37)%360}" data-i="${i}"><b>${x.b}</b><small>${x.t}</small></button>`).join('')+'</div>'}
+function fam(){
+ $('#main').innerHTML=`<div class="roles">${R.map((r,i)=>`<button class="role ${i===role?'on':''}" data-r="${i}">${face('rf'+i,r[6])}<div>${r[1]}</div></button>`).join('')}</div>
+ <div class="chatbox"><div id="af0"></div><div id="log"></div><div class="row"><button class="go" id="mic" style="flex:1;padding:12px">🎤 Baat karo (Talking mode)</button></div><div id="st" style="text-align:center;min-height:1.4em"></div><div class="chips">${['سلام','آپ کا نام؟','کیا حال ہے؟','کھانا','کہانی','پڑھائی','دعا','پیار'].map(x=>`<button class="chip">${x}</button>`).join('')}</div>
+ <div class="row"><input id="in" placeholder="Yahan likho: salam, kahani, khana..."><button class="go" id="send">Bhejo</button></div></div>`;
+ setAv();renderLog()}
+function setAv(){$('#af0').innerHTML=face('af',R[role][6])}
+function renderLog(){const l=$('#log');if(!l)return;l.innerHTML=log.filter(m=>m[2]===role).map(m=>`<div class="b ${m[0]}">${m[1]}</div>`).join('');l.scrollTop=1e5}
+function send(t){t=t.trim();if(!t)return;const r=R[role],a=ans(r,t);log.push(['me',t,role],['av',a,role]);renderLog();busy=true;speakSeq([[a,'ur']],'af',()=>{busy=false;if(talk)listen()})}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.closest('#acc')){accent=b.dataset.a;document.querySelectorAll('#acc button').forEach(x=>x.classList.toggle('on',x===b))}
+ else if(b.closest('#spd')){rate=+b.dataset.r;document.querySelectorAll('#spd button').forEach(x=>x.classList.toggle('on',x===b))}
+ else if(b.dataset.t)pickTab(b.dataset.t);
+ else if(b.classList.contains('tile')){const x=CAT[tab][b.dataset.i];$('#sb').textContent=x.b;$('#sl').textContent=x.s+'  '+x.t;b.classList.add('pop');setTimeout(()=>b.classList.remove('pop'),200);speakSeq(x.p,'tface')}
+ else if(b.classList.contains('role')){role=+b.dataset.r;document.querySelectorAll('.role').forEach(x=>x.classList.toggle('on',x===b));setAv();renderLog();speakSeq([[R[role][4],'ur']],'af')}
+ else if(b.classList.contains('chip'))send(b.textContent);
+ else if(b.id==='mic')toggleTalk();
+ else if(b.id==='send'){send($('#in').value);$('#in').value=''}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='in'){send(e.target.value);e.target.value=''}});
+pickTab('en');
+</script></body></html>
