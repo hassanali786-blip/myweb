@@ -2,82 +2,66 @@
 <html lang="ur">
 <head>
 <meta charset="utf-8">
-<title>J.A.R.V.I.S — LEVEL 100</title>
+<title>J.A.R.V.I.S — Anime Auto HUD</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root {
-  --bg: #050204;
-  --panel: #12060a;
-  --line: #3b0d16;
-  --tx: #fff0f2;
-  --mut: #b38088;
-  --ac: #ff2a3d;
-  --ac2: #ff7a00;
+  --bg: #070913;
+  --panel: #0e1424;
+  --line: #213458;
+  --tx: #eef6ff;
+  --mut: #8aa2c8;
+  --ac: #ff4da6;
+  --ac2: #27d3ff;
   --ok: #3dff9a;
-  --me: #360c15;
-  --brightness: 1;
-  padding-top: env(safe-area-inset-top, 0px);
-  padding-bottom: env(safe-area-inset-bottom, 0px);
-}
-:root[data-m="girl"] {
-  --bg: #060b14;
-  --panel: #0d1626;
-  --line: #1b2d4a;
-  --tx: #e8f3ff;
-  --mut: #8299bd;
-  --ac: #27d3ff;
-  --ac2: #7b61ff;
-  --me: #142f4d;
-}
-:root[data-game="1"] {
-  --ac: #3dff9a;
-  --ac2: #00e5ff;
+  --me: #172a4a;
+  --bri: 1;
 }
 * { box-sizing: border-box; }
 html, body {
   height: 100%;
   margin: 0;
-  background: radial-gradient(ellipse at 50% 0, #380610, #030102 72%);
+  background: radial-gradient(circle at 50% 0%, #1d1638 0%, var(--bg) 72%);
   color: var(--tx);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  filter: brightness(var(--brightness));
-  transition: filter .15s ease;
-}
-html[data-m="girl"] body {
-  background: radial-gradient(ellipse at 50% 0, #0a2244, #02050c 72%);
+  filter: brightness(var(--bri));
 }
 body {
   display: flex;
   flex-direction: column;
-  max-width: 920px;
+  max-width: 860px;
   margin: 0 auto;
-}
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  background: repeating-linear-gradient(0deg, rgba(255, 42, 61, .04) 0 1px, transparent 1px 3px);
-}
-html[data-m="girl"] body::after {
-  background: repeating-linear-gradient(0deg, rgba(39, 211, 255, .035) 0 1px, transparent 1px 3px);
 }
 header {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   padding: 10px 14px;
   border-bottom: 1px solid var(--line);
-  background: rgba(12, 6, 10, .88);
+  background: rgba(14, 20, 36, .9);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.logo-box {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  border: 1px solid var(--ac);
+  background: rgba(255, 77, 166, .12);
+  display: grid;
+  place-items: center;
+  flex: none;
 }
 h1 {
   margin: 0;
-  font-size: 17px;
-  letter-spacing: 5px;
-  color: var(--ac);
+  font-size: 16px;
+  letter-spacing: 3px;
+  color: var(--ac2);
   font-family: ui-monospace, Menlo, Consolas, monospace;
-  text-transform: uppercase;
 }
 #st {
   font-size: 11px;
@@ -85,83 +69,73 @@ h1 {
   font-family: ui-monospace, Menlo, Consolas, monospace;
 }
 .sp { flex: 1; }
-.ib {
+.btn {
   background: var(--panel);
   border: 1px solid var(--line);
   color: var(--tx);
   border-radius: 8px;
   padding: 6px 9px;
+  font-size: 12px;
   cursor: pointer;
-  font-size: 12px;
 }
-.ib.on {
-  border-color: var(--ac);
-  color: var(--ac);
-}
-#topStage {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 8px;
-  padding: 8px 14px 0;
-}
-@media (min-width: 720px) {
-  #topStage.has-cam {
-    grid-template-columns: 1.25fr 0.75fr;
-  }
-}
-#hud {
-  width: 100%;
-  height: 155px;
-  display: block;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: rgba(0, 0, 0, .35);
-}
-#camBox {
-  display: none;
-  position: relative;
-  height: 155px;
-  border: 1px solid var(--ac);
-  border-radius: 10px;
-  overflow: hidden;
-  background: #000;
-}
-#camBox.show { display: block; }
-#camVideo {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-#camBadge {
-  position: absolute;
-  top: 6px;
-  left: 8px;
-  background: rgba(0, 0, 0, .7);
+.btn.on {
+  border-color: var(--ok);
   color: var(--ok);
-  font-size: 11px;
-  padding: 2px 7px;
-  border-radius: 6px;
-  font-family: ui-monospace, Menlo, Consolas, monospace;
 }
-#ctrlStrip {
-  display: none;
-  gap: 12px;
-  flex-wrap: wrap;
-  align-items: center;
-  padding: 8px 14px;
-  margin: 8px 14px 0;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--panel);
-  font-size: 12px;
-}
-#ctrlStrip.show { display: flex; }
-#ctrlStrip label {
+
+/* Anime Avatar Stage */
+#stage {
   display: flex;
   align-items: center;
-  gap: 6px;
-  color: var(--mut);
+  justify-content: center;
+  gap: 14px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(180deg, rgba(39,211,255,.06), rgba(255,77,166,.05));
 }
+#animeSvg {
+  width: 170px;
+  height: 170px;
+  overflow: visible;
+  flex: none;
+}
+.mouth-closed { transition: d .08s ease; }
+@keyframes blinkAnim {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.08); }
+}
+.eye-lid {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: blinkAnim 4.2s infinite;
+}
+@keyframes armLeftTalk {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-18deg); }
+}
+@keyframes armRightGesture {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(22deg); }
+}
+.speaking .arm-l {
+  transform-box: fill-box;
+  transform-origin: top right;
+  animation: armLeftTalk .45s infinite ease-in-out;
+}
+.speaking .arm-r {
+  transform-box: fill-box;
+  transform-origin: top left;
+  animation: armRightGesture .55s infinite ease-in-out;
+}
+
+#liveMeta {
+  max-width: 440px;
+  font-size: 12.5px;
+  color: var(--mut);
+  line-height: 1.5;
+}
+#liveMeta strong { color: var(--tx); }
+
 #chat {
   flex: 1;
   overflow-y: auto;
@@ -170,10 +144,10 @@ h1 {
   flex-direction: column;
   gap: 10px;
 }
-.m {
-  max-width: 86%;
+.msg {
+  max-width: 85%;
   padding: 10px 14px;
-  border-radius: 12px;
+  border-radius: 14px;
   line-height: 1.5;
   white-space: pre-wrap;
   word-wrap: break-word;
@@ -182,7 +156,7 @@ h1 {
 .u {
   align-self: flex-end;
   background: var(--me);
-  border: 1px solid var(--ac2);
+  border: 1px solid #355a96;
 }
 .j {
   align-self: flex-start;
@@ -190,56 +164,43 @@ h1 {
   border: 1px solid var(--line);
   border-left: 3px solid var(--ac);
 }
-.tool {
-  align-self: flex-start;
+.sys {
+  align-self: center;
   font-size: 11.5px;
   color: var(--mut);
   font-family: ui-monospace, Menlo, Consolas, monospace;
 }
-.m a {
+.msg a {
   display: inline-block;
-  margin: 6px 6px 0 0;
+  margin-top: 6px;
+  margin-right: 6px;
   padding: 6px 10px;
-  border-radius: 7px;
-  background: var(--ac);
-  color: #03070c;
+  border-radius: 8px;
+  background: var(--ac2);
+  color: #04101a;
   text-decoration: none;
   font-weight: 700;
   font-size: 12.5px;
 }
-#panel {
+
+#drawer {
   display: none;
   padding: 10px 16px;
   border-top: 1px solid var(--line);
   background: var(--panel);
-  max-height: 26vh;
+  max-height: 28vh;
   overflow-y: auto;
   font-size: 13.5px;
 }
-#panel.show { display: block; }
-#chips {
-  display: flex;
-  gap: 7px;
-  overflow-x: auto;
-  padding: 8px 16px 0;
-}
-.chip {
-  white-space: nowrap;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  color: var(--ac);
-  border-radius: 999px;
-  padding: 6px 11px;
-  font-size: 12px;
-  cursor: pointer;
-}
+#drawer.show { display: block; }
+
 footer {
   display: flex;
   gap: 8px;
   padding: 10px 16px 14px;
   align-items: center;
 }
-#in {
+#prompt {
   flex: 1;
   background: var(--panel);
   border: 1px solid var(--line);
@@ -249,25 +210,23 @@ footer {
   font-size: 15px;
   outline: none;
 }
-#in:focus { border-color: var(--ac); }
-.rb {
+#prompt:focus { border-color: var(--ac2); }
+.round {
   width: 44px;
   height: 44px;
   border-radius: 50%;
   border: 0;
   cursor: pointer;
-  font-size: 18px;
+  font-size: 17px;
   flex: none;
 }
-#mic { background: var(--ac); color: #03070c; }
-#mic.rec { background: var(--ok); color: #03070c; }
-#send { background: var(--ac2); color: #fff; }
+#send { background: var(--ac2); color: #04101a; font-weight: 700; }
 
 #modal {
   display: none;
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, .78);
+  background: rgba(0,0,0,.78);
   align-items: center;
   justify-content: center;
   padding: 16px;
@@ -278,16 +237,16 @@ footer {
   width: 100%;
   max-width: 440px;
   background: var(--panel);
-  border: 1px solid var(--ac);
+  border: 1px solid var(--ac2);
   border-radius: 12px;
   padding: 16px;
 }
-.box h2 { margin: 0 0 8px; font-size: 16px; color: var(--ac); }
+.box h2 { margin: 0 0 8px; font-size: 16px; color: var(--ac2); }
 .box label { display: block; font-size: 12px; color: var(--mut); margin-top: 10px; }
 .box input, .box select {
   width: 100%;
   margin-top: 4px;
-  padding: 9px 10px;
+  padding: 8px 10px;
   border-radius: 8px;
   border: 1px solid var(--line);
   background: var(--bg);
@@ -303,76 +262,97 @@ footer {
   font-weight: 700;
   cursor: pointer;
 }
-#saveCfg { background: var(--ac); color: #03070c; }
+#saveCfg { background: var(--ac2); color: #04101a; }
 #closeCfg { background: var(--line); color: var(--tx); }
 </style>
 </head>
 <body>
 <header>
-  <div>
-    <h1>J.A.R.V.I.S L-100</h1>
-    <div id="st">ONLINE • HYBRID ENGINE</div>
+  <div class="brand">
+    <div class="logo-box" title="JARVIS Anime Logo">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+        <polygon points="12,2 21,7 21,17 12,22 3,17 3,7" stroke="#27d3ff" stroke-width="1.8"/>
+        <circle cx="12" cy="12" r="4.5" fill="#ff4da6"/>
+      </svg>
+    </div>
+    <div>
+      <h1>JARVIS</h1>
+      <div id="st">AUTO-VOICE READY</div>
+    </div>
   </div>
   <div class="sp"></div>
-  <button class="ib" id="gameBtn">🎮 Game</button>
-  <button class="ib" id="camBtn">📷 Cam</button>
-  <button class="ib" id="md">💙 Pari</button>
-  <button class="ib on" id="vo">🔊 Awaz</button>
-  <button class="ib" id="ctrlBtn">🎚 Controls</button>
-  <button class="ib" id="pn">📋 Store</button>
-  <button class="ib" id="cfgBtn">⚙ API</button>
+  <button class="btn on" id="autoMicBtn">🎙 Auto-Listen: ON</button>
+  <button class="btn on" id="voiceBtn">🔊 Voice</button>
+  <button class="btn" id="storeBtn">📜 History &amp; Store</button>
+  <button class="btn" id="cfgBtn">⚙ Setup</button>
 </header>
 
-<div id="topStage">
-  <canvas id="hud"></canvas>
-  <div id="camBox">
-    <video id="camVideo" autoplay playsinline muted></video>
-    <div id="camBadge">CAM LIVE • VOICE READY</div>
-  </div>
-</div>
+<div id="stage">
+  <svg id="animeSvg" viewBox="0 0 200 200">
+    <!-- Back Hair -->
+    <path d="M52,58 C44,105 46,145 58,172 L142,172 C154,145 156,105 148,58 Z" fill="#1b1f3b"/>
+    <!-- Left Arm & Hand Gesture -->
+    <g class="arm-l">
+      <path d="M72,126 L44,154 L54,164 L82,136 Z" fill="#ffd9c7"/>
+      <circle cx="48" cy="160" r="8" fill="#ffd9c7"/>
+    </g>
+    <!-- Right Arm & Hand Gesture -->
+    <g class="arm-r">
+      <path d="M128,126 L156,148 L146,158 L118,136 Z" fill="#ffd9c7"/>
+      <circle cx="152" cy="154" r="8.5" fill="#ffd9c7"/>
+    </g>
+    <!-- Outfit / Torso -->
+    <path d="M68,122 Q100,114 132,122 L140,178 L60,178 Z" fill="#22355e" stroke="#27d3ff" stroke-width="1.5"/>
+    <path d="M88,122 L100,148 L112,122" fill="none" stroke="#ff4da6" stroke-width="2.5"/>
+    <!-- Neck & Head -->
+    <rect x="90" y="102" width="20" height="22" rx="8" fill="#ffc9b3"/>
+    <ellipse cx="100" cy="76" rx="34" ry="38" fill="#ffd9c7"/>
+    <!-- Blush -->
+    <ellipse cx="76" cy="85" rx="6" ry="3.5" fill="#ff7aa8" opacity="0.6"/>
+    <ellipse cx="124" cy="85" rx="6" ry="3.5" fill="#ff7aa8" opacity="0.6"/>
+    <!-- Anime Eyes + Blink -->
+    <g class="eye-lid">
+      <ellipse cx="83" cy="75" rx="6.5" ry="8" fill="#17223b"/>
+      <circle cx="81" cy="72" r="2.6" fill="#fff"/>
+      <ellipse cx="117" cy="75" rx="6.5" ry="8" fill="#17223b"/>
+      <circle cx="115" cy="72" r="2.6" fill="#fff"/>
+    </g>
+    <!-- Mouth (animates when speaking) -->
+    <path id="mouth" d="M91,92 Q100,97 109,92" stroke="#b83b5e" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+    <!-- Front Bangs & Hair Clips -->
+    <path d="M64,66 Q76,34 100,36 Q124,34 136,66 Q124,52 112,64 Q102,48 90,65 Q78,50 64,66 Z" fill="#252c52"/>
+    <rect x="66" y="54" width="10" height="4" rx="2" fill="#ff4da6"/>
+    <rect x="124" y="54" width="10" height="4" rx="2" fill="#27d3ff"/>
+  </svg>
 
-<div id="ctrlStrip">
-  <label>🔊 Vol <input id="volSlider" type="range" min="0" max="100" value="80"></label>
-  <label>☀ Bright <input id="briSlider" type="range" min="35" max="100" value="100"></label>
-  <label>🎭 Voice FX
-    <select id="fxSelect">
-      <option value="auto">Auto (Persona)</option>
-      <option value="demon">Demon Deep</option>
-      <option value="pari">Pari Bright</option>
-      <option value="cyber">Cyber Fast</option>
-      <option value="calm">Calm Bass</option>
-    </select>
-  </label>
-  <button class="ib" id="btBtn">📶 Bluetooth</button>
-  <button class="ib" id="torchBtn">🔦 Torch</button>
+  <div id="liveMeta">
+    <div><strong>Wake Name:</strong> <span id="wakeDisp">jarvis</span></div>
+    <div><strong>Status:</strong> <span id="detailSt">Bol kar command dein — button dabane ki zaroorat nahi.</span></div>
+    <div><strong>Note:</strong> Screen off/lock unlock aur system-wide overlay ke liye native Android app ya Python bridge zaroori hota hai; browser ke andar auto-voice, anime avatar, history, aur offline commands chal rahe hain.</div>
+  </div>
 </div>
 
 <div id="chat"></div>
-<div id="panel"></div>
-<div id="chips"></div>
+<div id="drawer"></div>
 
 <footer>
-  <input id="in" placeholder="Song play, game mode, call, WhatsApp, brightness, volume, torch..." autocomplete="off">
-  <button class="rb" id="mic" title="Bol kar command dein">🎤</button>
-  <button class="rb" id="send" title="Send">➤</button>
+  <input id="prompt" placeholder="Bol kar ya likh kar command dein..." autocomplete="off">
+  <button class="round" id="send" title="Send">➤</button>
 </footer>
 
 <div id="modal">
   <div class="box">
-    <h2>⚙ JARVIS LEVEL-100 CONFIG</h2>
-    <label>Gemini API Key (optional for offline commands; needed for deep AI chat)</label>
-    <input id="apiKeyInput" type="password" placeholder="AIza..." autocomplete="off">
-    <label>Fast AI Model</label>
+    <h2>⚙ JARVIS AUTO &amp; SECURITY SETUP</h2>
+    <label>Wake Name (e.g. jarvis)</label>
+    <input id="wakeInput" type="text" placeholder="jarvis">
+    <label>Secret Code (saved locally)</label>
+    <input id="codeInput" type="password" placeholder="apna secret code">
+    <label>Gemini API Key (optional; offline commands bina key ke chalte hain)</label>
+    <input id="apiKeyInput" type="password" placeholder="AIza...">
+    <label>Model</label>
     <select id="modelInput">
-      <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Ultra Fast)</option>
-      <option value="gemini-2.5-flash">gemini-2.5-flash (Balanced Fast)</option>
-      <option value="gemini-flash-latest">gemini-flash-latest</option>
-    </select>
-    <label>Voice Recognition Language</label>
-    <select id="langInput">
-      <option value="ur-PK">Urdu / Roman Urdu (ur-PK)</option>
-      <option value="en-US">English (en-US)</option>
-      <option value="hi-IN">Hindi (hi-IN)</option>
+      <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
+      <option value="gemini-2.5-flash">gemini-2.5-flash</option>
     </select>
     <div class="row">
       <button id="saveCfg">Save</button>
@@ -384,669 +364,359 @@ footer {
 <script>
 (function () {
   const $ = (id) => document.getElementById(id);
-  const chat = $("chat"), inp = $("in"), st = $("st"), panel = $("panel");
-
-  const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || window.innerWidth <= 640;
-  const platformLabel = isMobile ? "MOBILE" : "LAPTOP/PC";
+  const chat = $("chat"), promptEl = $("prompt"), st = $("st"), drawer = $("drawer");
 
   const cfg = Object.assign({
+    wakeName: "jarvis",
+    secretCode: "",
     apiKey: "",
     model: "gemini-3.5-flash-lite",
-    lang: "ur-PK",
-    voiceFx: "auto",
-    volume: 80,
-    brightness: 100
-  }, JSON.parse(localStorage.getItem("jarvis_l100_cfg") || "{}"));
+    autoListen: true,
+    voiceOn: true,
+    brightness: 100,
+    volume: 90
+  }, JSON.parse(localStorage.getItem("jarvis_anime_cfg") || "{}"));
 
-  let store = { notes: [], tasks: [], btConnected: false, torchOn: false, gameMode: false };
-  try {
-    const s = localStorage.getItem("jarvis_l100_store");
-    if (s) store = Object.assign(store, JSON.parse(s));
-  } catch (_) {}
+  const db = Object.assign({
+    history: [],
+    notes: [],
+    tasks: []
+  }, JSON.parse(localStorage.getItem("jarvis_anime_db") || "{}"));
 
-  let voiceOn = true;
-  let busy = false;
-  let listening = false;
   let rec = null;
-  let camStream = null;
-  let torchTrack = null;
-  let history = [];
-  let pendingLinks = [];
-  let hudState = "idle"; // idle | listen | think | speak
+  let busy = false;
+  let speaking = false;
+  let mouthTimer = null;
 
-  function saveStore() {
-    try { localStorage.setItem("jarvis_l100_store", JSON.stringify(store)); } catch (_) {}
-  }
-  function saveCfg() {
-    try { localStorage.setItem("jarvis_l100_cfg", JSON.stringify(cfg)); } catch (_) {}
-  }
-
-  // Native / Python Bridge hook for 100% OS/Hardware execution when wrapped
-  function dispatchHardware(action, payload) {
+  function persist() {
     try {
-      window.dispatchEvent(new CustomEvent("jarvis:hardware", { detail: { action, payload, platform: platformLabel } }));
-      if (window.JarvisBridge && typeof window.JarvisBridge.exec === "function") {
-        window.JarvisBridge.exec(JSON.stringify({ action, payload, platform: platformLabel }));
-        return true;
-      }
-      if (window.parent && window.parent !== window) {
-        window.parent.postMessage({ source: "jarvis-l100", action, payload, platform: platformLabel }, "*");
-      }
-    } catch (_) {}
-    return false;
-  }
-
-  function add(cls, text) {
-    const d = document.createElement("div");
-    d.className = "m " + cls;
-    d.textContent = text;
-    chat.appendChild(d);
-    chat.scrollTop = chat.scrollHeight;
-    return d;
-  }
-
-  function logTool(t) {
-    const d = document.createElement("div");
-    d.className = "tool";
-    d.textContent = "⚡ " + t;
-    chat.appendChild(d);
-    chat.scrollTop = chat.scrollHeight;
-  }
-
-  function renderPanel() {
-    const tasks = store.tasks.length
-      ? store.tasks.map((t, i) => `<div>${t.done ? "✅" : "⬜"} ${i + 1}. ${t.t}</div>`).join("")
-      : "<div>Koi task nahi.</div>";
-    const notes = store.notes.length
-      ? store.notes.map((n) => `<div>📝 ${n.t}</div>`).join("")
-      : "<div>Koi note nahi.</div>";
-    panel.innerHTML = `<div><strong>DEVICE:</strong> ${platformLabel} | <strong>NET:</strong> ${navigator.onLine ? "ONLINE" : "OFFLINE"} | <strong>BT:</strong> ${store.btConnected ? "CONNECTED" : "OFF"} | <strong>TORCH:</strong> ${store.torchOn ? "ON" : "OFF"}</div><hr style="border-color:var(--line)"><strong>TASKS</strong>${tasks}<hr style="border-color:var(--line)"><strong>NOTES</strong>${notes}`;
-  }
-
-  function applyBrightness(val) {
-    cfg.brightness = Math.max(25, Math.min(100, Number(val) || 100));
-    document.documentElement.style.setProperty("--brightness", (cfg.brightness / 100).toFixed(2));
-    $("briSlider").value = cfg.brightness;
-    saveCfg();
-    dispatchHardware("set_brightness", { percent: cfg.brightness });
-  }
-
-  function applyVolume(val) {
-    cfg.volume = Math.max(0, Math.min(100, Number(val) || 0));
-    $("volSlider").value = cfg.volume;
-    saveCfg();
-    dispatchHardware("set_volume", { percent: cfg.volume });
-  }
-
-  function setGameMode(on) {
-    store.gameMode = Boolean(on);
-    document.documentElement.setAttribute("data-game", store.gameMode ? "1" : "0");
-    $("gameBtn").classList.toggle("on", store.gameMode);
-    if (store.gameMode) {
-      cfg.voiceFx = "cyber";
-      $("fxSelect").value = "cyber";
-    }
-    saveStore();
-    saveCfg();
-    dispatchHardware("game_mode", { enabled: store.gameMode });
-    return store.gameMode
-      ? "Game Mode ON! Voice changer Cyber mode par shift ho gaya aur game audio/HUD lock active hai."
-      : "Game Mode OFF! Normal Jarvis mode wapas aa gaya.";
-  }
-
-  async function toggleCamera(forceState) {
-    const wantOn = typeof forceState === "boolean" ? forceState : !camStream;
-    if (wantOn) {
-      if (camStream) return "Camera pehle se live hai.";
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        return "Is browser mein camera API available nahi hai.";
-      }
-      try {
-        camStream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: isMobile ? "environment" : "user" },
-          audio: false
-        });
-        $("camVideo").srcObject = camStream;
-        $("camBox").classList.add("show");
-        $("topStage").classList.add("has-cam");
-        $("camBtn").classList.add("on");
-        dispatchHardware("camera_state", { active: true });
-        return "Camera live ho gaya! Ab aap bol kar ya command de kar action trigger kar sakte hain.";
-      } catch (e) {
-        return "Camera access nahi mila: " + (e.message || e);
-      }
-    } else {
-      if (camStream) {
-        camStream.getTracks().forEach((tr) => tr.stop());
-        camStream = null;
-      }
-      torchTrack = null;
-      store.torchOn = false;
-      $("camVideo").srcObject = null;
-      $("camBox").classList.remove("show");
-      $("topStage").classList.remove("has-cam");
-      $("camBtn").classList.remove("on");
-      $("torchBtn").classList.remove("on");
-      saveStore();
-      dispatchHardware("camera_state", { active: false });
-      return "Camera band kar diya gaya.";
-    }
-  }
-
-  async function toggleTorch(forceState) {
-    const wantOn = typeof forceState === "boolean" ? forceState : !store.torchOn;
-    store.torchOn = wantOn;
-    $("torchBtn").classList.toggle("on", wantOn);
-    saveStore();
-    dispatchHardware("torch", { enabled: wantOn });
-
-    try {
-      if (wantOn && !camStream && navigator.mediaDevices?.getUserMedia) {
-        await toggleCamera(true);
-      }
-      if (camStream) {
-        const track = camStream.getVideoTracks()[0];
-        if (track && typeof track.applyConstraints === "function") {
-          await track.applyConstraints({ advanced: [{ torch: wantOn }] });
-          torchTrack = track;
-          return wantOn ? "Torch ON kar di gayi." : "Torch OFF kar di gayi.";
-        }
-      }
-    } catch (_) {}
-    return wantOn
-      ? "Torch ON command trigger hui (browser torch direct support na de to mobile/bridge torch use karein)."
-      : "Torch OFF command trigger hui.";
-  }
-
-  async function toggleBluetooth(forceState) {
-    const wantOn = typeof forceState === "boolean" ? forceState : !store.btConnected;
-    store.btConnected = wantOn;
-    $("btBtn").classList.toggle("on", wantOn);
-    saveStore();
-    dispatchHardware("bluetooth", { enabled: wantOn });
-    if (wantOn && navigator.bluetooth && typeof navigator.bluetooth.requestDevice === "function") {
-      try {
-        await navigator.bluetooth.requestDevice({ acceptAllDevices: true });
-        return "Bluetooth device connect ho gaya.";
-      } catch (_) {}
-    }
-    return wantOn
-      ? "Bluetooth connect/scan command active kar di gayi."
-      : "Bluetooth disconnect/off command active kar di gayi.";
-  }
-
-  function speak(text) {
-    if (!voiceOn || !window.speechSynthesis || !text) return;
-    const clean = text.replace(/[*_`#]/g, "").trim();
-    if (!clean) return;
-    try {
-      speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(clean.slice(0, 650));
-      const hasUrdu = /[\u0600-\u06FF]/.test(clean);
-      u.lang = hasUrdu ? "ur-PK" : "en-US";
-      u.volume = Math.max(0, Math.min(1, cfg.volume / 100));
-
-      const fx = cfg.voiceFx === "auto" ? (window._girl ? "pari" : "demon") : cfg.voiceFx;
-      if (fx === "demon") { u.pitch = 0.55; u.rate = 0.92; }
-      else if (fx === "pari") { u.pitch = 1.32; u.rate = 1.06; }
-      else if (fx === "cyber") { u.pitch = 0.85; u.rate = 1.18; }
-      else if (fx === "calm") { u.pitch = 0.75; u.rate = 0.90; }
-      else { u.pitch = 1.0; u.rate = 1.05; }
-
-      u.onstart = () => { hudState = "speak"; st.textContent = "SPEAKING (" + fx.toUpperCase() + ")"; };
-      u.onend = u.onerror = () => { if (!busy) { hudState = "idle"; st.textContent = "ONLINE • " + platformLabel; } };
-      speechSynthesis.speak(u);
+      localStorage.setItem("jarvis_anime_cfg", JSON.stringify(cfg));
+      localStorage.setItem("jarvis_anime_db", JSON.stringify(db));
     } catch (_) {}
   }
 
-  function addActionLink(label, url) {
-    pendingLinks.push({ label, url });
-    dispatchHardware("open_url", { url, label });
-  }
-
-  const WEB_APPS = {
-    youtube: (q) => q ? "https://www.youtube.com/results?search_query=" + encodeURIComponent(q) : "https://www.youtube.com",
-    google: (q) => q ? "https://www.google.com/search?q=" + encodeURIComponent(q) : "https://www.google.com",
-    whatsapp: (q) => q ? "https://wa.me/?text=" + encodeURIComponent(q) : "https://web.whatsapp.com",
-    maps: (q) => q ? "https://www.google.com/maps/search/" + encodeURIComponent(q) : "https://maps.google.com",
-    instagram: () => "https://www.instagram.com",
-    facebook: () => "https://www.facebook.com",
-    tiktok: () => "https://www.tiktok.com",
-    gmail: () => "https://mail.google.com",
-    github: (q) => q ? "https://github.com/search?q=" + encodeURIComponent(q) : "https://github.com",
-    chatgpt: () => "https://chatgpt.com",
-    claude: () => "https://claude.ai"
-  };
-
-  const MOBILE_APP_SCHEMES = {
-    youtube: (q) => q ? "vnd.youtube://results?search_query=" + encodeURIComponent(q) : "vnd.youtube://",
-    whatsapp: (q) => q ? "whatsapp://send?text=" + encodeURIComponent(q) : "whatsapp://",
-    instagram: () => "instagram://app",
-    facebook: () => "fb://",
-    tiktok: () => "snssdk1233://",
-    maps: (q) => "geo:0,0?q=" + encodeURIComponent(q || "Pakistan")
-  };
-
-  function openTarget(target, query = "", forceWebsite = false) {
-    const key = String(target || "").toLowerCase().trim();
-    if (/^https?:\/\//i.test(key)) {
-      addActionLink("Open Website: " + key, key);
-      try { window.open(key, "_blank", "noopener"); } catch (_) {}
-      return "Website open kar di gayi: " + key;
-    }
-    if (key.includes(".") && !key.includes(" ")) {
-      const full = "https://" + key;
-      addActionLink("Open " + key, full);
-      try { window.open(full, "_blank", "noopener"); } catch (_) {}
-      return "Website open kar di gayi: " + full;
-    }
-    if (isMobile && !forceWebsite && MOBILE_APP_SCHEMES[key]) {
-      const appUrl = MOBILE_APP_SCHEMES[key](query);
-      const fallbackUrl = WEB_APPS[key] ? WEB_APPS[key](query) : "https://www.google.com/search?q=" + encodeURIComponent(key + " " + query);
-      addActionLink("Open Mobile App: " + key, appUrl);
-      addActionLink("Web Fallback: " + key, fallbackUrl);
-      dispatchHardware("open_mobile_app", { app: key, query, url: appUrl });
-      try { window.location.href = appUrl; } catch (_) {}
-      return `Mobile mode mein '${key}' app open command bhej di gayi hai.`;
-    }
-    if (WEB_APPS[key]) {
-      const url = WEB_APPS[key](query);
-      addActionLink((isMobile ? "Open: " : "Launch on PC: ") + key, url);
-      dispatchHardware("open_pc_app_or_web", { app: key, query, url });
-      try { window.open(url, "_blank", "noopener"); } catch (_) {}
-      return `${platformLabel} par '${key}' open kar diya gaya hai.`;
-    }
-    const searchUrl = "https://www.google.com/search?q=" + encodeURIComponent((key + " " + query).trim());
-    addActionLink("Search: " + key, searchUrl);
-    return `'${key}' ke liye search link tayyar hai.`;
-  }
-
-  // Instant Offline / Fast Command Parser (works even without internet or API key)
-  async function runOfflineCommand(rawText) {
-    const text = rawText.trim();
-    const low = text.toLowerCase();
-
-    // 1. Game mode
-    if (/\bgame\s*mode\s*(on|start|chalu|lagao)\b/.test(low)) return setGameMode(true);
-    if (/\bgame\s*mode\s*(off|band|stop)\b/.test(low)) return setGameMode(false);
-
-    // 2. Voice changer
-    if (/voice\s*(changer|fx)?\s*(demon|shaitan)/.test(low)) {
-      cfg.voiceFx = "demon"; $("fxSelect").value = "demon"; saveCfg();
-      return "Voice changer Demon mode par set ho gaya.";
-    }
-    if (/voice\s*(changer|fx)?\s*(pari|girl|ladki)/.test(low)) {
-      cfg.voiceFx = "pari"; $("fxSelect").value = "pari"; saveCfg();
-      return "Voice changer Pari mode par set ho gaya.";
-    }
-    if (/voice\s*(changer|fx)?\s*(cyber|robot)/.test(low)) {
-      cfg.voiceFx = "cyber"; $("fxSelect").value = "cyber"; saveCfg();
-      return "Voice changer Cyber mode par set ho gaya.";
-    }
-
-    // 3. Camera
-    if (/\b(camera|cam|video)\s*(on|open|chalu|kholo|start)\b/.test(low)) return await toggleCamera(true);
-    if (/\b(camera|cam|video)\s*(off|close|band|stop)\b/.test(low)) return await toggleCamera(false);
-
-    // 4. Torch
-    if (/\b(torch|flashlight|flash)\s*(on|chalu|jalao|kholo)\b/.test(low)) return await toggleTorch(true);
-    if (/\b(torch|flashlight|flash)\s*(off|band|bujhao)\b/.test(low)) return await toggleTorch(false);
-
-    // 5. Bluetooth
-    if (/\bbluetooth\b/.test(low)) {
-      if (/\b(off|band|disconnect)\b/.test(low)) return await toggleBluetooth(false);
-      return await toggleBluetooth(true);
-    }
-
-    // 6. Volume
-    const volMatch = low.match(/\b(volume|awaz|sound)\s*(?:ko\s*)?(\d{1,3})\s*%?/);
-    if (volMatch) {
-      applyVolume(Number(volMatch[2]));
-      return `Volume ${cfg.volume}% par set kar diya gaya.`;
-    }
-    if (/\b(volume|awaz|sound)\s*(up|zyada|ziada|increase|barhao)\b/.test(low)) {
-      applyVolume(cfg.volume + 15);
-      return `Volume barha kar ${cfg.volume}% kar diya gaya.`;
-    }
-    if (/\b(volume|awaz|sound)\s*(down|kam|decrease|ghatao)\b/.test(low)) {
-      applyVolume(cfg.volume - 15);
-      return `Volume kam kar kar ${cfg.volume}% kar diya gaya.`;
-    }
-
-    // 7. Brightness
-    const briMatch = low.match(/\b(brightness|roshni)\s*(?:ko\s*)?(\d{1,3})\s*%?/);
-    if (briMatch) {
-      applyBrightness(Number(briMatch[2]));
-      return `Brightness ${cfg.brightness}% par set kar di gayi.`;
-    }
-    if (/\b(brightness|roshni)\s*(low|kam|dim|ghatao)\b/.test(low)) {
-      applyBrightness(cfg.brightness - 20);
-      return `Brightness kam kar ke ${cfg.brightness}% kar di gayi.`;
-    }
-    if (/\b(brightness|roshni)\s*(high|zyada|ziada|full|barhao|max)\b/.test(low)) {
-      applyBrightness(cfg.brightness + 20);
-      return `Brightness barha kar ${cfg.brightness}% kar di gayi.`;
-    }
-
-    // 8. Call / WhatsApp message
-    const callMatch = text.match(/\b(?:call|phone|milao)\s+([+\d\s-]{5,})/i);
-    if (callMatch) {
-      const num = callMatch[1].trim();
-      const telUrl = "tel:" + encodeURIComponent(num);
-      addActionLink("Call " + num, telUrl);
-      dispatchHardware("make_call", { number: num, url: telUrl });
-      try { window.location.href = telUrl; } catch (_) {}
-      return `Call dialer tayyar hai: ${num}`;
-    }
-
-    const waMatch = text.match(/\b(?:whatsapp|wa)\s+(?:msg|message|bhejo)?\s*:?\s*(.+)/i);
-    if (waMatch && !/\b(open|kholo)\s+whatsapp\b/i.test(low)) {
-      const msg = waMatch[1].trim();
-      const waUrl = "https://wa.me/?text=" + encodeURIComponent(msg);
-      addActionLink("Send on WhatsApp", waUrl);
-      dispatchHardware("whatsapp_message", { text: msg, url: waUrl });
-      try { window.open(waUrl, "_blank", "noopener"); } catch (_) {}
-      return `WhatsApp message link tayyar hai: "${msg}"`;
-    }
-
-    // 9. YouTube song play
-    const songMatch = text.match(/\b(?:play|chalao|sunao|bajao)\s+(?:song|gana)?\s*(.+)/i);
-    if (songMatch && !/\b(game|timer)\b/i.test(songMatch[1])) {
-      const query = songMatch[1].replace(/\bon\s+youtube\b/i, "").trim();
-      if (query) {
-        const ytUrl = "https://www.youtube.com/results?search_query=" + encodeURIComponent(query);
-        addActionLink("▶ Play on YouTube: " + query, ytUrl);
-        dispatchHardware("play_youtube_song", { query, url: ytUrl });
-        try { window.open(ytUrl, "_blank", "noopener"); } catch (_) {}
-        return `YouTube par "${query}" play karne ke liye open kar diya gaya hai.`;
-      }
-    }
-
-    // 10. Explicit website vs app open
-    const siteMatch = text.match(/\b(?:website|site|url)\s+(?:open\s+karo|kholo|open)?\s*([a-z0-9.-]+\.[a-z]{2,}(?:\/\S*)?)/i);
-    if (siteMatch) {
-      return openTarget(siteMatch[1].trim(), "", true);
-    }
-    const openMatch = text.match(/\b(?:open|kholo|launch|start)\s+([a-z0-9._-]+)(?:\s+(?:for|about|search)?\s*(.+))?/i);
-    if (openMatch && !["camera", "cam", "torch", "flashlight", "bluetooth", "game"].includes(openMatch[1].toLowerCase())) {
-      return openTarget(openMatch[1].trim(), (openMatch[2] || "").trim(), false);
-    }
-
-    // 11. Notes & Tasks
-    const noteMatch = text.match(/\b(?:note\s*(?:likho|save|add)|yaad\s*rakho)\s*:?\s*(.+)/i);
-    if (noteMatch) {
-      store.notes.push({ t: noteMatch[1].trim(), d: new Date().toLocaleString() });
-      saveStore();
-      renderPanel();
-      return `Note save ho gaya: "${noteMatch[1].trim()}"`;
-    }
-    const taskMatch = text.match(/\b(?:task|kaam)\s*(?:add|likho|dalo)\s*:?\s*(.+)/i);
-    if (taskMatch) {
-      store.tasks.push({ t: taskMatch[1].trim(), done: false });
-      saveStore();
-      renderPanel();
-      return `Task add ho gaya: "${taskMatch[1].trim()}"`;
-    }
-
-    // 12. Time & Calculator
-    if (/\b(time|waqt|date|tareekh)\b/.test(low)) {
-      return "Abhi ka waqt: " + new Date().toLocaleString("en-PK", { dateStyle: "full", timeStyle: "medium" });
-    }
-    const calcMatch = low.match(/^(?:calc|calculate|hisab)?\s*([0-9+\-*/().%\s]{2,})$/);
-    if (calcMatch && /[+\-*/%]/.test(calcMatch[1])) {
-      try {
-        const val = Function('"use strict"; return (' + calcMatch[1] + ');')();
-        if (typeof val === "number" && Number.isFinite(val)) return `Result: ${val}`;
-      } catch (_) {}
-    }
-
-    return null;
-  }
-
-  async function askGemini(text) {
-    if (!cfg.apiKey || !navigator.onLine) return null;
-    history.push({ role: "user", parts: [{ text }] });
-    const contents = history.slice(-10);
-    const models = [cfg.model, "gemini-3.5-flash-lite", "gemini-2.5-flash", "gemini-flash-latest"]
-      .filter((v, i, a) => v && a.indexOf(v) === i);
-
-    for (const m of models) {
-      try {
-        const res = await fetch(
-          "https://generativelanguage.googleapis.com/v1beta/models/" +
-          encodeURIComponent(m) + ":generateContent?key=" + encodeURIComponent(cfg.apiKey),
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              systemInstruction: {
-                parts: [{
-                  text: `You are JARVIS Level-100 on ${platformLabel}. Reply fast, concise, and in the user's language (Roman Urdu, Urdu, or English).`
-                }]
-              },
-              contents,
-              generationConfig: { temperature: 0.35 }
-            })
-          }
-        );
-        const data = await res.json();
-        if (!res.ok) continue;
-        const reply = (data?.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("").trim();
-        if (reply) {
-          history.push({ role: "model", parts: [{ text: reply }] });
-          return reply;
-        }
-      } catch (_) {}
-    }
-    return null;
-  }
-
-  async function handleCommand(rawText) {
-    if (busy || !rawText || !rawText.trim()) return;
-    const text = rawText.trim();
-    busy = true;
-    inp.value = "";
-    pendingLinks = [];
-    add("u", text);
-    hudState = "think";
-    st.textContent = "EXECUTING...";
-
-    let answer = await runOfflineCommand(text);
-    if (answer) {
-      logTool("FAST LOCAL EXECUTION");
-    } else {
-      answer = await askGemini(text);
-      if (answer) {
-        logTool("GEMINI CLOUD (" + cfg.model + ")");
-      } else {
-        answer = navigator.onLine
-          ? "Is command ka direct local action nahi mila. Deep AI chat ke liye ⚙ API mein Gemini key add karein."
-          : "Offline mode active hai: local commands (game mode, camera, torch, bluetooth, brightness, volume, call, WhatsApp, YouTube link, notes, tasks, time, calc) chal rahe hain.";
-      }
-    }
-
-    const bubble = add("j", answer);
-    pendingLinks.forEach((l) => {
+  function appendMsg(cls, text, links = []) {
+    const el = document.createElement("div");
+    el.className = "msg " + cls;
+    el.textContent = text;
+    links.forEach((l) => {
       const a = document.createElement("a");
       a.href = l.url;
       a.target = "_blank";
       a.rel = "noopener";
       a.textContent = l.label;
-      bubble.appendChild(document.createElement("br"));
-      bubble.appendChild(a);
+      el.appendChild(a);
     });
+    chat.appendChild(el);
     chat.scrollTop = chat.scrollHeight;
-
-    busy = false;
-    hudState = "idle";
-    st.textContent = "ONLINE • " + platformLabel;
-    speak(answer);
+    return el;
   }
 
-  function toggleMic() {
-    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR) {
-      logTool("Browser speech recognition unavailable; type command.");
+  function recordTurn(role, text, links = []) {
+    db.history.push({ role, text, links, at: new Date().toLocaleTimeString() });
+    if (db.history.length > 120) db.history = db.history.slice(-120);
+    persist();
+  }
+
+  function setSpeakingAnim(active) {
+    speaking = active;
+    $("animeSvg").classList.toggle("speaking", active);
+    const mouth = $("mouth");
+    clearInterval(mouthTimer);
+    if (!active) {
+      mouth.setAttribute("d", "M91,92 Q100,97 109,92");
       return;
     }
-    if (listening && rec) {
+    let open = false;
+    mouthTimer = setInterval(() => {
+      open = !open;
+      mouth.setAttribute("d", open
+        ? "M92,91 Q100,103 108,91 Q100,96 92,91 Z"
+        : "M91,92 Q100,97 109,92");
+    }, 130);
+  }
+
+  function speak(text) {
+    if (!cfg.voiceOn || !window.speechSynthesis || !text) return;
+    const clean = text.replace(/[*_`#]/g, "").trim();
+    if (!clean) return;
+    try {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(clean.slice(0, 600));
+      u.lang = /[\u0600-\u06FF]/.test(clean) ? "ur-PK" : "en-US";
+      u.pitch = 1.24;
+      u.rate = 1.04;
+      u.volume = Math.max(0, Math.min(1, cfg.volume / 100));
+      u.onstart = () => {
+        setSpeakingAnim(true);
+        st.textContent = "SPEAKING";
+      };
+      u.onend = u.onerror = () => {
+        setSpeakingAnim(false);
+        st.textContent = cfg.autoListen ? "AUTO-LISTENING" : "READY";
+      };
+      speechSynthesis.speak(u);
+    } catch (_) {}
+  }
+
+  function renderDrawer() {
+    const histHtml = db.history.slice(-25).map((h) =>
+      `<div>[${h.at}] <strong>${h.role === "u" ? "You" : "JARVIS"}:</strong> ${h.text}</div>`
+    ).join("") || "<div>Koi history nahi.</div>";
+    const notesHtml = db.notes.map((n) => `<div>📝 ${n}</div>`).join("") || "<div>Koi note nahi.</div>";
+    const tasksHtml = db.tasks.map((t, i) => `<div>⬜ ${i + 1}. ${t}</div>`).join("") || "<div>Koi task nahi.</div>";
+    drawer.innerHTML = `<strong>NOTES</strong>${notesHtml}<hr style="border-color:var(--line)"><strong>TASKS</strong>${tasksHtml}<hr style="border-color:var(--line)"><strong>SAVED HISTORY</strong>${histHtml}`;
+  }
+
+  async function executeLocalCommand(raw) {
+    const text = raw.trim();
+    const low = text.toLowerCase();
+    const links = [];
+
+    // Secret code check
+    if (cfg.secretCode && text.includes(cfg.secretCode)) {
+      if (document.hidden || !document.hasFocus()) {
+        return {
+          text: "Secret code verify ho gaya! Note: browser sandbox ki wajah se phone unlock ya screen wake ke liye native Android companion app zaroori hoti hai.",
+          links
+        };
+      }
+      return {
+        text: "Secret code verify ho gaya, sir. Command access unlocked hai.",
+        links
+      };
+    }
+
+    // Play song on YouTube
+    const songMatch = text.match(/\b(?:play|chalao|sunao|bajao)\s+(?:song|gana)?\s*(.+)/i);
+    if (songMatch) {
+      const q = songMatch[1].trim();
+      const url = "https://www.youtube.com/results?search_query=" + encodeURIComponent(q);
+      links.push({ label: "▶ Play: " + q, url });
+      try { window.open(url, "_blank", "noopener"); } catch (_) {}
+      return { text: `YouTube par "${q}" play karne ke liye open kar diya gaya hai.`, links };
+    }
+
+    // WhatsApp message
+    const waMatch = text.match(/\b(?:whatsapp|wa)\s+(?:msg|message|bhejo)?\s*:?\s*(.+)/i);
+    if (waMatch && !/\bopen\b/i.test(low)) {
+      const msg = waMatch[1].trim();
+      const url = "https://wa.me/?text=" + encodeURIComponent(msg);
+      links.push({ label: "WhatsApp Message", url });
+      try { window.open(url, "_blank", "noopener"); } catch (_) {}
+      return { text: `WhatsApp message link tayyar hai: "${msg}"`, links };
+    }
+
+    // Call
+    const callMatch = text.match(/\b(?:call|phone|milao)\s+([+\d\s-]{5,})/i);
+    if (callMatch) {
+      const num = callMatch[1].trim();
+      const url = "tel:" + encodeURIComponent(num);
+      links.push({ label: "Call " + num, url });
+      try { window.location.href = url; } catch (_) {}
+      return { text: `Call dialer khol diya gaya hai: ${num}`, links };
+    }
+
+    // Brightness & Volume
+    if (/\b(brightness|roshni)\s*(low|kam|dim)\b/.test(low)) {
+      cfg.brightness = 45;
+      document.documentElement.style.setProperty("--bri", "0.45");
+      persist();
+      return { text: "Brightness kam karke 45% kar di gayi.", links };
+    }
+    if (/\b(brightness|roshni)\s*(high|zyada|ziada|full|max)\b/.test(low)) {
+      cfg.brightness = 100;
+      document.documentElement.style.setProperty("--bri", "1");
+      persist();
+      return { text: "Brightness full 100% kar di gayi.", links };
+    }
+    if (/\b(volume|awaz)\s*(kam|down)\b/.test(low)) {
+      cfg.volume = Math.max(10, cfg.volume - 20);
+      persist();
+      return { text: `Voice volume kam karke ${cfg.volume}% kar diya gaya.`, links };
+    }
+    if (/\b(volume|awaz)\s*(zyada|ziada|up|max)\b/.test(low)) {
+      cfg.volume = 100;
+      persist();
+      return { text: "Voice volume 100% kar diya gaya.", links };
+    }
+
+    // Notes & Tasks
+    const noteMatch = text.match(/\b(?:note\s*(?:likho|save|add)|yaad\s*rakho)\s*:?\s*(.+)/i);
+    if (noteMatch) {
+      db.notes.push(noteMatch[1].trim());
+      persist();
+      renderDrawer();
+      return { text: `Note save ho gaya: "${noteMatch[1].trim()}"`, links };
+    }
+    const taskMatch = text.match(/\b(?:task|kaam)\s*(?:add|likho)\s*:?\s*(.+)/i);
+    if (taskMatch) {
+      db.tasks.push(taskMatch[1].trim());
+      persist();
+      renderDrawer();
+      return { text: `Task add ho gaya: "${taskMatch[1].trim()}"`, links };
+    }
+
+    // Time & Calc
+    if (/\b(time|waqt|date|tareekh)\b/.test(low)) {
+      return { text: "Waqt: " + new Date().toLocaleString("en-PK"), links };
+    }
+    const calcMatch = low.match(/^(?:calc|calculate|hisab)?\s*([0-9+\-*/().%\s]{2,})$/);
+    if (calcMatch && /[+\-*/%]/.test(calcMatch[1])) {
+      try {
+        const res = Function('"use strict"; return (' + calcMatch[1] + ');')();
+        if (typeof res === "number" && Number.isFinite(res)) return { text: `Jawab: ${res}`, links };
+      } catch (_) {}
+    }
+
+    return null;
+  }
+
+  async function askCloud(text) {
+    if (!cfg.apiKey || !navigator.onLine) return null;
+    try {
+      const r = await fetch(
+        "https://generativelanguage.googleapis.com/v1beta/models/" +
+        encodeURIComponent(cfg.model) + ":generateContent?key=" + encodeURIComponent(cfg.apiKey),
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            systemInstruction: {
+              parts: [{ text: "You are JARVIS anime voice assistant. Reply briefly and naturally in the user's language (Roman Urdu, Urdu, or English)." }]
+            },
+            contents: [{ role: "user", parts: [{ text }] }],
+            generationConfig: { temperature: 0.35 }
+          })
+        }
+      );
+      const d = await r.json();
+      if (!r.ok) return null;
+      return (d?.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("").trim() || null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  async function handleInput(rawText) {
+    const clean = (rawText || "").trim();
+    if (!clean || busy) return;
+    busy = true;
+    promptEl.value = "";
+    appendMsg("u", clean);
+    recordTurn("u", clean);
+    st.textContent = "PROCESSING";
+
+    let out = await executeLocalCommand(clean);
+    if (!out) {
+      const aiText = await askCloud(clean);
+      out = {
+        text: aiText || (navigator.onLine
+          ? "Local command match nahi hua; deep AI reply ke liye ⚙ Setup mein Gemini API key daalein."
+          : "Offline mode: YouTube play, WhatsApp, call, brightness/volume, notes, tasks, time aur calc offline chal rahe hain."),
+        links: []
+      };
+    }
+
+    appendMsg("j", out.text, out.links);
+    recordTurn("j", out.text, out.links);
+    busy = false;
+    speak(out.text);
+  }
+
+  function startAutoRecognition() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR || !cfg.autoListen) return;
+    if (rec) {
       try { rec.stop(); } catch (_) {}
-      listening = false;
-      $("mic").classList.remove("rec");
-      return;
     }
     rec = new SR();
-    rec.lang = cfg.lang || "ur-PK";
+    rec.lang = "ur-PK";
+    rec.continuous = true;
     rec.interimResults = false;
+
     rec.onstart = () => {
-      listening = true;
-      $("mic").classList.add("rec");
-      hudState = "listen";
-      st.textContent = "LISTENING...";
+      st.textContent = "AUTO-LISTENING";
+      $("detailSt").textContent = `Aap ka mic sun raha hai ("${cfg.wakeName}" bol kar ya seedha command dein).`;
     };
     rec.onresult = (ev) => {
-      const spoken = ev.results[0][0].transcript;
-      inp.value = spoken;
-      handleCommand(spoken);
+      const idx = ev.resultIndex;
+      const transcript = (ev.results[idx]?.[0]?.transcript || "").trim();
+      if (!transcript || speaking || busy) return;
+      handleInput(transcript);
     };
-    rec.onerror = rec.onend = () => {
-      listening = false;
-      $("mic").classList.remove("rec");
-      if (!busy) {
-        hudState = "idle";
-        st.textContent = "ONLINE • " + platformLabel;
-      }
+    rec.onerror = () => {
+      if (cfg.autoListen) setTimeout(startAutoRecognition, 800);
     };
-    try { rec.start(); } catch (_) {}
+    rec.onend = () => {
+      if (cfg.autoListen && !speaking) setTimeout(startAutoRecognition, 350);
+    };
+
+    try {
+      rec.start();
+    } catch (_) {}
   }
 
-  // UI bindings
-  $("send").onclick = () => handleCommand(inp.value);
-  inp.onkeydown = (e) => { if (e.key === "Enter") handleCommand(inp.value); };
-  $("mic").onclick = toggleMic;
-  $("gameBtn").onclick = async () => {
-    const msg = setGameMode(!store.gameMode);
-    add("j", msg); speak(msg);
+  // Controls
+  $("send").onclick = () => handleInput(promptEl.value);
+  promptEl.onkeydown = (e) => { if (e.key === "Enter") handleInput(promptEl.value); };
+
+  $("autoMicBtn").onclick = function () {
+    cfg.autoListen = !cfg.autoListen;
+    this.classList.toggle("on", cfg.autoListen);
+    this.textContent = cfg.autoListen ? "🎙 Auto-Listen: ON" : "🎙 Auto-Listen: OFF";
+    persist();
+    if (cfg.autoListen) startAutoRecognition();
+    else if (rec) { try { rec.stop(); } catch (_) {} st.textContent = "MANUAL"; }
   };
-  $("camBtn").onclick = async () => {
-    const msg = await toggleCamera();
-    add("j", msg); speak(msg);
+
+  $("voiceBtn").onclick = function () {
+    cfg.voiceOn = !cfg.voiceOn;
+    this.classList.toggle("on", cfg.voiceOn);
+    this.textContent = cfg.voiceOn ? "🔊 Voice" : "🔇 Muted";
+    if (!cfg.voiceOn && window.speechSynthesis) {
+      speechSynthesis.cancel();
+      setSpeakingAnim(false);
+    }
+    persist();
   };
-  $("btBtn").onclick = async () => {
-    const msg = await toggleBluetooth();
-    add("j", msg); speak(msg);
+
+  $("storeBtn").onclick = () => {
+    renderDrawer();
+    drawer.classList.toggle("show");
   };
-  $("torchBtn").onclick = async () => {
-    const msg = await toggleTorch();
-    add("j", msg); speak(msg);
-  };
-  $("ctrlBtn").onclick = () => $("ctrlStrip").classList.toggle("show");
-  $("volSlider").oninput = (e) => applyVolume(e.target.value);
-  $("briSlider").oninput = (e) => applyBrightness(e.target.value);
-  $("fxSelect").onchange = (e) => { cfg.voiceFx = e.target.value; saveCfg(); };
-  $("md").onclick = function () {
-    window._girl = !window._girl;
-    document.documentElement.setAttribute("data-m", window._girl ? "girl" : "");
-    this.textContent = window._girl ? "😈 Demon" : "💙 Pari";
-  };
-  $("vo").onclick = function () {
-    voiceOn = !voiceOn;
-    this.classList.toggle("on", voiceOn);
-    this.textContent = voiceOn ? "🔊 Awaz" : "🔇 Awaz";
-    if (!voiceOn && window.speechSynthesis) speechSynthesis.cancel();
-  };
-  $("pn").onclick = () => { renderPanel(); panel.classList.toggle("show"); };
+
   $("cfgBtn").onclick = () => {
+    $("wakeInput").value = cfg.wakeName;
+    $("codeInput").value = cfg.secretCode;
     $("apiKeyInput").value = cfg.apiKey;
     $("modelInput").value = cfg.model;
-    $("langInput").value = cfg.lang;
     $("modal").classList.add("show");
   };
   $("closeCfg").onclick = () => $("modal").classList.remove("show");
   $("saveCfg").onclick = () => {
+    cfg.wakeName = ($("wakeInput").value || "jarvis").trim().toLowerCase();
+    cfg.secretCode = $("codeInput").value.trim();
     cfg.apiKey = $("apiKeyInput").value.trim();
     cfg.model = $("modelInput").value;
-    cfg.lang = $("langInput").value;
-    saveCfg();
+    $("wakeDisp").textContent = cfg.wakeName;
+    persist();
     $("modal").classList.remove("show");
-    logTool("Config saved (" + cfg.model + ")");
+    appendMsg("sys", "Settings aur wake name save ho gaye.");
   };
 
-  [
-    "game mode on",
-    "camera on",
-    "play Sidhu Moose Wala song",
-    "brightness low",
-    "volume 60",
-    "bluetooth on",
-    "torch on",
-    "call 03001234567",
-    "whatsapp msg Assalam-o-alaikum"
-  ].forEach((sample) => {
-    const chip = document.createElement("button");
-    chip.className = "chip";
-    chip.textContent = sample;
-    chip.onclick = () => handleCommand(sample);
-    $("chips").appendChild(chip);
-  });
-
-  // HUD Canvas
-  const cv = $("hud"), cx = cv.getContext("2d");
-  function fit() {
-    const r = cv.getBoundingClientRect(), d = window.devicePixelRatio || 1;
-    cv.width = r.width * d;
-    cv.height = r.height * d;
-    cx.setTransform(d, 0, 0, d, 0, 0);
+  // Restore UI & saved chat history
+  $("wakeDisp").textContent = cfg.wakeName;
+  document.documentElement.style.setProperty("--bri", String((cfg.brightness || 100) / 100));
+  if (db.history.length) {
+    db.history.slice(-15).forEach((h) => appendMsg(h.role, h.text, h.links || []));
+  } else {
+    const greet = "Assalam-o-alaikum! Main JARVIS anime avatar hoon. Auto-listen mode active hai — ab bol kar ya likh kar command dein.";
+    appendMsg("j", greet);
+    recordTurn("j", greet);
   }
-  fit();
-  window.addEventListener("resize", fit);
 
-  function frame(t) {
-    const w = cv.clientWidth, h = cv.clientHeight, x = w / 2, y = h / 2, R = Math.min(h * 0.38, 62);
-    const col = store.gameMode ? "61,255,154" : (window._girl ? "39,211,255" : "255,42,61");
-    const spd = hudState === "think" ? 3.2 : hudState === "listen" ? 1.8 : 1.0;
-    const s = (t / 1000) * spd;
-
-    cx.clearRect(0, 0, w, h);
-    cx.save();
-    cx.translate(x, y);
-    cx.rotate(s * 0.7);
-    cx.strokeStyle = `rgba(${col},0.85)`;
-    cx.lineWidth = 2.5;
-    cx.setLineDash([24, 12]);
-    cx.beginPath();
-    cx.arc(0, 0, R, 0, Math.PI * 2);
-    cx.stroke();
-    cx.restore();
-
-    const pulse = 1 + (hudState === "speak" || hudState === "listen" ? 0.16 * Math.sin(t * 0.015) : 0.05 * Math.sin(t * 0.005));
-    cx.fillStyle = `rgba(${col},0.9)`;
-    cx.beginPath();
-    cx.arc(x, y, R * 0.34 * pulse, 0, Math.PI * 2);
-    cx.fill();
-
-    cx.font = "11px ui-monospace,Menlo,Consolas,monospace";
-    cx.fillStyle = `rgba(${col},0.95)`;
-    cx.textAlign = "left";
-    cx.fillText(`MODE: ${hudState.toUpperCase()} | ${platformLabel}`, 10, 18);
-    cx.fillText(`FX: ${cfg.voiceFx.toUpperCase()} | VOL: ${cfg.volume}%`, 10, 34);
-    cx.textAlign = "right";
-    cx.fillText(navigator.onLine ? "NET: ONLINE" : "NET: OFFLINE", w - 10, 18);
-    cx.fillText(store.gameMode ? "GAME LOCK: ON" : "GAME LOCK: OFF", w - 10, 34);
-
-    requestAnimationFrame(frame);
-  }
-  requestAnimationFrame(frame);
-
-  // Restore saved sliders/states
-  applyBrightness(cfg.brightness);
-  applyVolume(cfg.volume);
-  $("fxSelect").value = cfg.voiceFx || "auto";
-  if (store.gameMode) setGameMode(true);
-  if (store.btConnected) $("btBtn").classList.add("on");
-  if (store.torchOn) $("torchBtn").classList.add("on");
-
-  add("j", `JARVIS Level-100 ready on ${platformLabel}! Game mode, camera, voice changer, offline commands, YouTube song play, call/WhatsApp, aur ${cfg.model} sab active hain.`);
+  startAutoRecognition();
 })();
 </script>
 </body>
