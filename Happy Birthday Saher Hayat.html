@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ur-Latn"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Happy Birthday Saher Hayat</title>
+<meta name="claude:search" content="An animated birthday card for Saher Hayat with balloons, confetti, a cake with candles and a friendship message in Roman Urdu. Tap the button to open it and hear the tune of the surprise.">
+<style>
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+html,body{margin:0;height:100%}
+body{background:linear-gradient(135deg,#ff6ec4,#7873f5,#23d5ab,#ffd452);background-size:400% 400%;animation:bg 9s ease infinite;display:grid;place-items:center;font-family:'Comic Sans MS',cursive,system-ui;overflow:hidden;color:#4a154b}
+@keyframes bg{50%{background-position:100% 50%}}
+main{position:relative;z-index:2;background:#fffdf8;border-radius:24px;padding:22px;width:min(88vw,430px);max-height:92%;overflow:auto;text-align:center;box-shadow:0 20px 50px #0005}
+h1{font-size:clamp(28px,8vw,42px);margin:6px 0;animation:wig .8s ease-in-out infinite alternate}
+h1 b{display:block;color:#e91e63}
+@keyframes wig{from{transform:rotate(-3deg)}to{transform:rotate(3deg) scale(1.05)}}
+.cake{font-size:80px;animation:jump 1s infinite alternate;display:inline-block}
+@keyframes jump{to{transform:translateY(-14px) scale(1.1)}}
+p{line-height:1.6;margin:10px 0}
+button{font:inherit;font-size:18px;border:0;border-radius:30px;padding:12px 24px;background:#e91e63;color:#fff;cursor:pointer}
+#more{display:none}
+i{position:fixed;bottom:-80px;font-style:normal;font-size:44px;animation:up linear infinite}
+@keyframes up{to{transform:translateY(-120vh) rotate(25deg)}}
+u{position:fixed;top:-20px;width:9px;height:14px;animation:fall linear infinite;z-index:3;pointer-events:none}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@media(prefers-color-scheme:dark){main{box-shadow:0 20px 50px #000a}}
+</style></head><body>
+<main>
+<div class="cake">🎂</div>
+<h1>Happy Birthday<b>Saher Hayat!</b></h1>
+<p>📅 1 January: naya saal bhi, aur aap ka din bhi! 🎉</p>
+<button id="open">🎁 Surprise kholein</button>
+<div id="more">
+<p><strong>Pyari dost Saher,</strong></p>
+<p>Dosti woh tohfa hai jo dukan se nahi milta. Aap ke saath hansi zyada hoti hai aur pareshani kam lagti hai.</p>
+<p>Dua hai ke yeh naya saal aap ke liye sehat, khushiyan aur kamyabi laye. Aap hamesha muskurati rahein, aur hamari dosti yun hi salamat rahe. 💖</p>
+<p>Aur haan… cake akele mat khana! 😜🍰</p>
+</div>
+</main>
+<script>
+const add=(tag,n,f)=>{for(let k=0;k<n;k++){const e=document.createElement(tag);e.style.left=Math.random()*100+'%';f(e,k);document.body.appendChild(e)}};
+add('i',14,(e,k)=>{e.textContent=['🎈','🎈','⭐','💖','🎉'][k%5];e.style.animationDuration=6+Math.random()*6+'s';e.style.animationDelay=-Math.random()*8+'s'});
+const rain=n=>add('u',n,e=>{e.style.background=`hsl(${Math.random()*360},90%,55%)`;e.style.animationDuration=3+Math.random()*4+'s';e.style.animationDelay=-Math.random()*5+'s'});
+rain(50);
+document.getElementById('open').onclick=function(){
+this.style.display='none';document.getElementById('more').style.display='block';rain(80);
+try{const a=new AudioContext();[523,659,784,1047,784,1047].forEach((f,i)=>{const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+i*.18;o.frequency.value=f;g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+.3)})}catch(e){}};
+</script></body></html>
